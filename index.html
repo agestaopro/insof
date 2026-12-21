@@ -147,7 +147,10 @@ tr.atr td{background:#fff5f4}
   .gh,.gr,.gf{grid-template-columns:140px 1fr}
   .gl{font-size:12px}
 }
-.agenda{margin-bottom:18px}
+.secao{display:flex;align-items:center;gap:12px;margin:6px 0 12px;font-size:17px;font-weight:700;color:var(--azul)}
+.secao i{flex:1;height:2px;background:linear-gradient(90deg,var(--ouro),transparent);border-radius:2px}
+.secao + .resumo{margin-top:-2px}
+.agenda{margin-bottom:30px;background:linear-gradient(160deg,#fff 0%,#eef2f8 100%);border-color:#d9e1ec}
 .semana{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .semana.fds{grid-template-columns:repeat(7,1fr)}
 .dia{background:var(--bege3);border:1px solid var(--bd);border-radius:12px;padding:8px;min-height:90px}
@@ -196,13 +199,15 @@ tr.atr td{background:#fff5f4}
 
 <main>
   <section id="t-projetos">
-    <p class="resumo" id="resumo"></p>
+    <div class="secao"><span>📅 Agenda da semana</span><i></i></div>
     <div class="box agenda">
-      <h2><span>Agenda da semana <span class="small" id="semTxt"></span></span>
+      <h2><span class="small" id="semTxt"></span>
         <span class="nav-sem"><button id="semAnt" title="Semana anterior">◀</button><button id="semHoje">Hoje</button><button id="semProx" title="Próxima semana">▶</button>
         <button class="pri edit" id="btnNovaReu">+ Reunião</button></span></h2>
       <div id="semana"></div>
     </div>
+    <div class="secao"><span>📁 Projetos</span><i></i></div>
+    <p class="resumo" id="resumo"></p>
     <div class="pcards" id="pcards"></div>
     <p style="margin-top:18px"><button class="link" id="btnGerenciar">Gerenciar projetos ▾</button></p>
     <div class="box oculto" id="gerProj"><h2>Cadastro de projetos <button class="pri edit" id="btnNovoProj">+ Novo projeto</button></h2><div id="tabProj"></div></div>
@@ -704,7 +709,7 @@ function renderAgenda() {
   const fds = doDia(dias[5]).length || doDia(dias[6]).length;
   const vis = fds ? dias : dias.slice(0, 5);
   const fim = vis[vis.length - 1];
-  $('semTxt').textContent = semOff === 0 ? '· esta semana' : `· ${ini.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'})} a ${fim.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'})}`;
+  $('semTxt').textContent = semOff === 0 ? 'Esta semana' : `Semana de ${ini.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'})} a ${fim.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'})}`;
   $('semana').className = 'semana' + (fds ? ' fds' : '');
   $('semana').innerHTML = vis.map(d => { const L = doDia(d), hoje = iso(d) === iso(HOJE);
     return `<div class="dia ${hoje ? 'hoje' : ''} ${L.length ? '' : 'vazio-m'}"><h4>${DIAS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}${hoje ? ' · hoje' : ''}</h4>
