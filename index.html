@@ -168,6 +168,7 @@ tr.atr td{background:#fff5f4}
   <button data-t="acoes">Ações</button>
   <button data-t="gantt">Gantt</button>
   <button data-t="concluidas">Concluídas</button>
+  <button data-t="config" class="edit">⚙ Configurações</button>
 </nav>
 
 <div class="fbar"><button id="btnFiltrar">⚲ Filtrar</button><span id="chips" class="hb"></span></div>
@@ -232,7 +233,33 @@ tr.atr td{background:#fff5f4}
       <h3>Canceladas</h3><div id="tabCanc"></div></div>
   </section>
 
+  <section id="t-config" class="oculto">
+    <div class="box"><h2>Empresa</h2>
+      <div class="form">
+        <label class="full">Nome da empresa<input id="c_empresa" maxlength="100"></label>
+        <label class="full">Subtítulo<input id="c_titulo" maxlength="100" placeholder="Gestão de Projetos"></label>
+        <label class="full">Link da logo (imagem pública .png ou .jpg)<input id="c_logo_url" maxlength="500" placeholder="https://…/logo.png"></label>
+      </div>
+      <div class="macoes"><span></span><button class="pri" id="btnSalvarCfg">Salvar empresa</button></div>
+    </div>
+    <div class="box"><h2>Responsáveis <button class="pri" id="btnNovoResp">+ Novo responsável</button></h2><div id="tabResp"></div></div>
+  </section>
 </main>
+
+<!-- Modal responsável -->
+<div class="modal" id="mResp"><div class="mbox">
+  <h3 id="mRespTit">Responsável</h3>
+  <div class="form">
+    <label class="full">Nome<input id="r_nome" maxlength="100"></label>
+    <label>E-mail<input id="r_email" type="email" maxlength="150"></label>
+    <label>Área<input id="r_area" maxlength="100"></label>
+  </div>
+  <div class="info" id="r_info"></div>
+  <div class="macoes">
+    <button class="dan" id="btnExcluirResp">Remover</button>
+    <span class="hb"><button data-fechar>Fechar</button><button class="pri" id="btnSalvarResp">Salvar</button></span>
+  </div>
+</div></div>
 
 <!-- Modal ação -->
 <div class="modal" id="mAcao"><div class="mbox">
@@ -411,7 +438,7 @@ function atualizarModo() {
   document.querySelectorAll('.edit').forEach(b => b.classList.toggle('oculto', !podeEditar()));
   document.querySelectorAll('.mbox input:not([type=hidden]), .mbox select, .mbox textarea').forEach(el => el.disabled = !podeEditar());
 }
-function sair() { senha = ''; try { localStorage.removeItem('dashSenha'); } catch {} atualizarModo(); }
+function sair() { if (!$('t-config').classList.contains('oculto')) irPara('projetos'); senha = ''; try { localStorage.removeItem('dashSenha'); } catch {} atualizarModo(); }
 $('btnLogin').onclick = async () => {
   if (senha) return sair();
   const s = prompt('Senha de edição:'); if (!s) return;
@@ -455,6 +482,7 @@ function render() {
 
   const F = filtrar(X);
   renderPainel(F); renderTabela(F); renderGantt(); renderConcluidas(F); renderCartoes(); renderProjetos(); renderChips();
+  renderResp();
   rotular();
   atualizarModo();
 }
@@ -577,6 +605,49 @@ function renderConcluidas(F) {
     K.map(a => `<tr class="click" data-acao="${esc(a.id)}"><td>${esc(a.acao)}</td><td>${esc(a.responsavel)}</td><td>${esc(a.projeto)}</td><td>${fd(a.vigente)}</td></tr>`).join('') + '</table>'
     : '<div class="vazio">Nenhuma ação cancelada.</div>';
 }
+
+// ---------- configurações ----------
+function preencherConfig() { ['empresa','titulo','logo_url'].forEach(k => $('c_' + k).value = cfg(k)); }
+$('btnSalvarCfg').onclick = async () => {
+  const desc = {empresa:'Nome exibido no topo do dash', titulo:'Subtítulo exibido ao lado do nome da empresa', logo_url:'Link público da imagem da logo'};
+  for (const k of ['empresa','titulo','logo_url']) {
+    const v = $('c_' + k).value.trim();
+    if (v === cfg(k)) continue;
+    if (k === 'logo_url' && v && !/^https:\/\//.test(v)) return toast('O link da logo deve começar com https://');
+    if (!(await enviar('salvar', 'Config', {registro: {chave: k, valor: v, descricao: desc[k]}}))) return;
+  }
+  toast('Dados da empresa salvos');
+};
+function renderResp() {
+  const L = [...DB.Responsaveis].sort((a,b) => String(a.nome).localeCompare(String(b.nome),'pt-BR'));
+  $('tabResp').innerHTML = L.length ? `<table><tr><th>Nome</th><th>E-mail</th><th>Área</th><th class="num">Ações em aberto</th></tr>` +
+    L.map(r => `<tr class="click" data-resp-edit="${esc(r.nome)}"><td>${esc(r.nome)}</td><td>${esc(r.email)}</td><td>${esc(r.area)}</td>
+      <td class="num">${X.filter(a => a.responsavel === r.nome && a.aberta).length}</td></tr>`).join('') + '</table>'
+    : '<div class="vazio">Nenhum responsável cadastrado.</div>';
+}
+function abrirResp(nome) {
+  const r = DB.Responsaveis.find(x => x.nome === nome) || {};
+  ['nome','email','area'].forEach(k => $('r_' + k).value = r[k] || '');
+  $('r_nome').readOnly = !!nome;
+  $('mRespTit').textContent = nome ? 'Editar responsável' : 'Novo responsável';
+  $('r_info').textContent = nome ? 'O nome não pode ser alterado porque identifica as ações da pessoa.' : '';
+  $('btnExcluirResp').style.display = nome ? '' : 'none';
+  $('mResp').dataset.novo = nome ? '' : '1';
+  $('mResp').classList.add('on');
+}
+$('btnNovoResp').onclick = () => abrirResp('');
+$('btnSalvarResp').onclick = async () => {
+  const r = {nome: $('r_nome').value.trim(), email: $('r_email').value.trim(), area: $('r_area').value.trim()};
+  if (!r.nome) return toast('Preencha o nome');
+  if ($('mResp').dataset.novo && DB.Responsaveis.some(x => x.nome.toLowerCase() === r.nome.toLowerCase())) return toast('Já existe um responsável com esse nome');
+  if (await enviar('salvar', 'Responsaveis', {registro: r})) { fechar(); toast('Responsável salvo'); }
+};
+$('btnExcluirResp').onclick = async () => {
+  const n = $('r_nome').value, q = X.filter(a => a.responsavel === n).length;
+  if (q) return toast(`${n} tem ${q} ação(ões). Passe para outra pessoa antes de remover.`);
+  if (!confirm(`Remover ${n}?`)) return;
+  if (await enviar('excluir', 'Responsaveis', {chave: n})) { fechar(); toast('Responsável removido'); }
+};
 
 function rotular() { // rótulos das colunas para o modo cartão no celular
   document.querySelectorAll('.box table').forEach(t => {
@@ -701,7 +772,7 @@ const fechar = () => document.querySelectorAll('.modal').forEach(m => m.classLis
 // ---------- eventos ----------
 document.addEventListener('click', e => {
   const lp = e.target.closest('[data-limpa]'); if (lp) { $(lp.dataset.limpa).value = ''; return render(); }
-  const t = e.target.closest('[data-acao],[data-resp],[data-proj],[data-proj-edit],[data-fechar],[data-toggle]');
+  const t = e.target.closest('[data-acao],[data-resp],[data-proj],[data-proj-edit],[data-resp-edit],[data-fechar],[data-toggle]');
   if (!t) { if (e.target.classList.contains('modal')) fechar(); return; }
   if (t.dataset.fechar !== undefined) return fechar();
   if (t.dataset.acao) return abrirAcao(t.dataset.acao);
@@ -709,6 +780,7 @@ document.addEventListener('click', e => {
   if (t.dataset.toggle !== undefined) return t.classList.toggle('open');
   if (t.dataset.proj) { $('fProj').value = t.dataset.proj; render(); return irPara('painel'); }
   if (t.dataset.projEdit) return abrirProj(t.dataset.projEdit);
+  if (t.dataset.respEdit) return abrirResp(t.dataset.respEdit);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
 ['fResp','fProj','fFase','fStatus','fUrg'].forEach(id => $(id).onchange = render);
@@ -721,7 +793,9 @@ $('btnNovoProj').onclick = () => abrirProj('');
 $('btnAtualizar').onclick = carregar;
 function irPara(t) {
   document.querySelectorAll('#abas button').forEach(x => x.classList.toggle('on', x.dataset.t === t));
-  ['projetos','painel','acoes','gantt','concluidas'].forEach(s => $('t-' + s).classList.toggle('oculto', s !== t));
+  if (t === 'config') preencherConfig();
+  document.querySelector('.fbar').classList.toggle('oculto', t === 'config'); if (t === 'config') $('filtros').classList.add('oculto');
+  ['projetos','painel','acoes','gantt','concluidas','config'].forEach(s => $('t-' + s).classList.toggle('oculto', s !== t));
   window.scrollTo(0, 0);
 }
 $('abas').onclick = e => { const b = e.target.closest('button'); if (b) irPara(b.dataset.t); };
