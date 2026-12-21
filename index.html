@@ -109,7 +109,7 @@ tr.atr td{background:#fff5f4}
 .pc .top{display:flex;justify-content:space-between;gap:8px;align-items:start}
 .pc h3{margin:0;font-size:16px;color:var(--azul)}
 .pc .pst{font-size:12px;white-space:nowrap;color:var(--mut)}
-.pc .big{font-size:30px;font-weight:700;color:var(--azul);margin:12px 0 4px}
+.pc .big{font-size:34px;font-weight:700;color:var(--azul);margin:12px 0 4px}
 .pc .big span{font-size:13px;font-weight:400;color:var(--mut)}
 .pc .bar{height:10px;background:rgba(31,58,95,.1)}
 .pc .bar>div{background:linear-gradient(90deg,var(--azul3),var(--azul))}
@@ -164,6 +164,27 @@ section > .secao:first-child{margin-top:4px!important}
 .nav-sem{display:flex;gap:6px;align-items:center}
 .nav-sem button{padding:4px 10px}
 @media(max-width:640px){.semana,.semana.fds{grid-template-columns:1fr}.dia{min-height:auto}.dia.vazio-m{display:none}}
+.ptopo{background:linear-gradient(135deg,#fff,var(--bege2));border:1px solid var(--bd);border-radius:16px;padding:18px 20px;margin-bottom:16px}
+.ptopo h2 button{font-size:14px;font-weight:600;padding:7px 12px}
+.ptopo h2{margin:0;font-size:22px;color:var(--azul);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ptopo .lin2{display:grid;grid-template-columns:110px 1fr 50px;gap:10px;align-items:center;font-size:13px;color:var(--mut);margin-top:8px}
+.ptopo .lin2 .bar{height:10px}
+.sem{display:inline-block;width:14px;height:14px;border-radius:50%;flex-shrink:0}
+.sem.vermelho{background:#d92d20}.sem.amarelo{background:#eab308}.sem.verde{background:#22a06b}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:900px){.tres{grid-template-columns:1fr}}
+.h-red{color:var(--atr)!important}.h-ok{color:var(--ok)!important}
+.li{padding:9px 0;border-bottom:1px solid var(--bd);cursor:pointer;font-size:14px}
+.li:last-child{border-bottom:none}.li:hover{background:var(--bege3)}
+.li .small{display:block;margin-top:2px}
+.rnav{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.rnav button{font-size:16px;padding:6px 14px}
+.rtopo{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.rtopo h2{margin:0;font-size:26px;color:var(--azul);display:flex;align-items:center;gap:10px}
+.rtopo .pct{font-size:34px;font-weight:700;color:var(--azul)}
+body.cheia header,body.cheia nav{display:none}
+body.cheia main{max-width:none;padding:28px 40px}
+body.cheia .li{font-size:17px}body.cheia .rtopo h2{font-size:32px}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1d2330;color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:20}
 .oculto{display:none!important}
 </style>
@@ -174,36 +195,23 @@ section > .secao:first-child{margin-top:4px!important}
   <div class="marca"><img id="logo" class="oculto" alt="Logo"><div><h1 id="empresa">Gestão de Projetos</h1><div class="sub" id="titulo"></div></div></div>
   <div class="hb">
     <span class="tag" id="modo">…</span>
-    <button id="btnAtualizar" title="Recarregar dados">↻ Atualizar</button>
+    <button id="btnAtualizar" title="Recarregar dados">↻</button>
+    <button class="edit" id="btnCfg" title="Configurações">⚙</button>
     <button id="btnLogin">Entrar para editar</button>
   </div>
 </header>
 
 <nav id="abas">
   <button data-t="projetos" class="on">Projetos</button>
-  <button data-t="painel">Painel</button>
+  <button data-t="reuniao">Reunião</button>
   <button data-t="acoes">Ações</button>
-  <button data-t="gantt">Gantt</button>
-  <button data-t="concluidas">Concluídas</button>
-  <button data-t="config" class="edit">⚙ Configurações</button>
 </nav>
-
-<div class="fbar"><button id="btnFiltrar">⚲ Filtrar</button><span id="chips" class="hb"></span></div>
-<div class="filtros oculto" id="filtros">
-  <label>Responsável<select id="fResp"></select></label>
-  <label>Projeto<select id="fProj"></select></label>
-  <label>Fase<select id="fFase"></select></label>
-  <label>Status<select id="fStatus"></select></label>
-  <label>Urgência<select id="fUrg"></select></label>
-  <button id="btnLimpar">Limpar filtros</button>
-</div>
 
 <main>
   <section id="t-projetos">
-    <div class="secao"><span>📁 Projetos</span><i></i></div>
     <p class="resumo" id="resumo"></p>
     <div class="pcards" id="pcards"></div>
-    <p style="margin-top:18px"><button class="link" id="btnGerenciar">Gerenciar projetos ▾</button></p>
+    <p style="margin-top:14px"><button class="link" id="btnGerenciar">Gerenciar projetos ▾</button></p>
     <div class="box oculto" id="gerProj"><h2>Cadastro de projetos <button class="pri edit" id="btnNovoProj">+ Novo projeto</button></h2><div id="tabProj"></div></div>
 
     <div class="secao"><span>📅 Agenda da semana</span><i></i></div>
@@ -215,7 +223,60 @@ section > .secao:first-child{margin-top:4px!important}
     </div>
   </section>
 
-  <section id="t-painel" class="oculto">
+  <section id="t-projeto" class="oculto">
+    <p><button class="link" id="btnVoltar">← Todos os projetos</button></p>
+    <div class="ptopo" id="pTopo"></div>
+    <div class="tres">
+      <div class="box"><h2 class="h-red">⚠ Precisa de atenção</h2><div id="pAtencao"></div></div>
+      <div class="box"><h2>📅 Próximos 30 dias</h2><div id="pProx"></div></div>
+      <div class="box"><h2 class="h-ok">✓ Concluído recentemente</h2><div id="pConc"></div></div>
+    </div>
+    <div class="box">
+      <h2><button class="link" id="btnLinha" style="font-size:15px;font-weight:700">Linha do tempo ▾</button>
+        <label class="small" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="gConc" style="min-width:auto"> mostrar concluídas</label>
+        <select id="gProj" class="oculto"></select></h2>
+      <div id="linhaBox" class="oculto">
+        <div id="gantt"></div>
+        <div class="leg">
+          <span><i style="background:var(--ini)"></i>Não iniciada</span><span><i style="background:var(--and)"></i>Em andamento</span>
+          <span><i style="background:var(--ok)"></i>Concluída</span><span><i style="background:var(--atr)"></i>Atrasada</span>
+          <span><i style="background:var(--atr);width:2px;border-radius:0"></i>Hoje</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="t-reuniao" class="oculto">
+    <div class="rnav">
+      <button id="rAnt" aria-label="Projeto anterior">◀</button>
+      <span id="rPos" class="small"></span>
+      <button id="rProx" aria-label="Próximo projeto">▶</button>
+      <span style="flex:1"></span>
+      <button id="rCheia">⛶ Tela cheia</button>
+    </div>
+    <div id="rConteudo"></div>
+  </section>
+
+  <section id="t-acoes" class="oculto">
+    <div class="fbar"><button id="btnFiltrar">⚲ Filtrar</button><span id="chips" class="hb"></span></div>
+    <div class="filtros oculto" id="filtros">
+      <label>Responsável<select id="fResp"></select></label>
+      <label>Projeto<select id="fProj"></select></label>
+      <label>Fase<select id="fFase"></select></label>
+      <label>Status<select id="fStatus"></select></label>
+      <label>Urgência<select id="fUrg"></select></label>
+      <button id="btnLimpar">Limpar filtros</button>
+    </div>
+    <div class="box">
+      <h2>Ações
+        <span class="hb"><label class="small" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="aTodas" style="min-width:auto"> incluir concluídas</label>
+        <input id="busca" placeholder="Buscar…"><button class="pri edit" id="btnNovaAcao">+ Nova ação</button></span>
+      </h2>
+      <div id="tabAcoes"></div>
+    </div>
+  </section>
+
+  <section id="t-painel" class="oculto" aria-hidden="true">
     <div class="cards" id="cards"></div>
     <div class="box">
       <h2>Ações mais críticas com atraso <button id="btnVerTodas">Ver todas</button></h2>
@@ -236,22 +297,6 @@ section > .secao:first-child{margin-top:4px!important}
     </div>
   </section>
 
-  <section id="t-gantt" class="oculto">
-    <div class="box">
-      <h2>Gantt
-        <span class="hb"><label class="small">Projeto <select id="gProj"></select></label>
-        <label class="small" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="gConc" style="min-width:auto"> mostrar concluídas</label></span>
-      </h2>
-      <div id="gantt"></div>
-      <div class="leg">
-        <span><i style="background:var(--ini)"></i>Não iniciada</span><span><i style="background:var(--and)"></i>Em andamento</span>
-        <span><i style="background:var(--ok)"></i>Concluída</span><span><i style="background:var(--atr)"></i>Atrasada</span>
-        <span><i style="border-left:2px dashed #111;border-radius:0;width:2px"></i>Prazo original</span>
-        <span><i style="background:var(--atr);width:2px;border-radius:0"></i>Hoje</span>
-        <span>Parte clara da barra = avanço físico · ● cor = urgência · 🔒 aguardando ação anterior</span>
-      </div>
-    </div>
-  </section>
 
   <section id="t-concluidas" class="oculto">
     <div class="cards" id="cardsConc"></div>
@@ -525,7 +570,7 @@ function render() {
   if ($('fProj').value) $('gProj').value = $('fProj').value;
 
   const F = filtrar(X);
-  renderPainel(F); renderTabela(F); renderGantt(); renderConcluidas(F); renderCartoes(); renderProjetos(); renderChips();
+  renderTabela(F); renderCartoes(); renderProjetos(); renderChips(); if (projAtual) renderProjeto(); renderReuniao();
   renderResp();
   rotular();
   atualizarModo();
@@ -587,18 +632,19 @@ function renderPainel(F) {
 
 function renderTabela(F) {
   const q = $('busca').value.trim().toLowerCase();
-  const L = F.filter(a => a.aberta && (!q || (a.acao + ' ' + a.contramedida).toLowerCase().includes(q)))
+  const todas = $('aTodas').checked;
+  const L = F.filter(a => (todas || a.aberta) && (!q || (a.acao + ' ' + a.contramedida).toLowerCase().includes(q)))
     .sort((a,b) => urgRank(a.urg) - urgRank(b.urg) || b.diasAtraso - a.diasAtraso || String(a.vigente).localeCompare(String(b.vigente)));
   $('tabAcoes').innerHTML = L.length ? `<table><tr><th>Ação</th><th>Urgência</th><th>Responsável</th><th>Projeto</th><th>Prazo</th><th>Status</th></tr>` +
     L.map(a => `<tr class="click ${a.atrasada ? 'atr' : ''}" data-acao="${esc(a.id)}"><td>${esc(a.acao)}<br><span class="small">${esc(a.id)} · ${esc(a.fase || 'sem fase')}</span></td>
       <td>${urgTag(a)}</td><td>${esc(a.responsavel)}</td><td>${esc(a.projeto)}</td>
       <td>${fd(a.vigente)}${a.replanejada ? '<br><span class="small">replanejada</span>' : ''}</td><td>${stTag(a)}</td></tr>`).join('') + '</table>'
-    : '<div class="vazio">Nenhuma ação em aberto com esses filtros.</div>';
+    : '<div class="vazio">Nenhuma ação com esses filtros.</div>';
 }
 
 function renderGantt() {
   const pid = $('gProj').value, comConc = $('gConc').checked;
-  const r = $('fResp').value, f = $('fFase').value;
+  const r = '', f = '';
   const A = X.filter(a => a.projeto === pid && a.status !== 'Cancelada' && (comConc || a.aberta) &&
     (!r || a.responsavel === r) && (!f || a.fase === f) && pd(a.inicio) && pd(a.vigente));
   if (!pid || !A.length) { $('gantt').innerHTML = '<div class="vazio">Sem ações com datas para este projeto' + (comConc ? '' : ' (marque "mostrar concluídas" para ver o histórico)') + '.</div>'; return; }
@@ -745,21 +791,87 @@ $('btnExcluirReu').onclick = async () => {
   if (await enviar('excluir', 'Reunioes', {chave: $('re_id').value})) { fechar(); toast('Reunião excluída'); }
 };
 
+// ---------- semáforo, página do projeto e modo reunião ----------
+let projAtual = '', rIdx = 0;
+function semaforo(nome) {
+  const A = X.filter(a => a.projeto === nome && a.aberta);
+  const crit = A.filter(a => a.urg === 'Crítica' || (a.semContra && a.diasAtraso > 7)), atr = A.filter(a => a.atrasada);
+  const prox = A.filter(a => pd(a.vigente) && !a.atrasada).sort((a,b) => pd(a.vigente) - pd(b.vigente))[0];
+  if (crit.length) { const a = crit.sort((x,y) => y.diasAtraso - x.diasAtraso)[0];
+    return {cor:'vermelho', txt:'Crítico', frase: a.atrasada ? `${a.acao}: ${a.diasAtraso} dias de atraso` : `${a.acao}: ação crítica`}; }
+  if (atr.length) { const a = atr[0];
+    return {cor:'amarelo', txt:'Atenção', frase: a.novo_prazo ? `${a.acao} replanejada · ${fd(a.novo_prazo).slice(0,5)}` : `${a.acao}: ${a.diasAtraso} dias de atraso`}; }
+  return {cor:'verde', txt:'No ritmo', frase: prox ? `Próxima entrega: ${prox.acao} · ${fd(prox.vigente).slice(0,5)}` : (A.length ? 'Em dia' : 'Sem ações em aberto')};
+}
+const ordSem = n => ({vermelho:0, amarelo:1, verde:2})[semaforo(n).cor];
+const item = (a, extra) => `<div class="li" data-acao="${esc(a.id)}">${a.urg ? `<span class="dot" style="background:${URG_COR[a.urg]}"></span>` : ''}${esc(a.acao)}<span class="small">${esc(a.responsavel)} · ${extra}</span></div>`;
+const vazio = t => `<div class="vazio">${t}</div>`;
+function abrirProjeto(nome) { projAtual = nome; renderProjeto(); irPara('projeto'); }
+function renderProjeto() {
+  const p = DB.Projetos.find(x => x.nome === projAtual) || {nome: projAtual};
+  const A = X.filter(a => a.projeto === projAtual), v = blocoAgg(A), s = semaforo(projAtual);
+  const di = pd(p.inicio), df = pd(p.fim);
+  const tempo = di && df && df > di ? Math.max(0, Math.min(1, dias(di, HOJE) / dias(di, df))) : null;
+  $('pTopo').innerHTML = `<h2><span class="sem ${s.cor}"></span>${esc(p.nome)} <span class="small">${esc(p.status || '')}${p.gerente ? ' · ' + esc(p.gerente) : ''}</span>
+      <span style="flex:1"></span><button class="edit" data-proj-edit="${esc(p.id || '')}">Editar projeto</button><button class="pri edit" id="btnAcaoProj">+ Nova ação</button></h2>
+    <div class="lin2"><span>Executado</span>${barra(v.av, 'var(--azul)')}<b>${Math.round(v.av*100)}%</b></div>
+    ${tempo !== null ? `<div class="lin2"><span>Prazo decorrido</span>${barra(tempo, 'var(--ouro)')}<b>${Math.round(tempo*100)}%</b></div>` : ''}
+    <div class="small" style="margin-top:8px">${v.c} de ${v.t} ações concluídas${v.prev ? ` · financeiro ${brl(v.real)} de ${brl(v.prev)}` : ''}${di ? ` · ${fd(p.inicio)} a ${fd(p.fim)}` : ''}</div>`;
+  $('btnAcaoProj') && ($('btnAcaoProj').onclick = () => { abrirAcao(''); $('a_projeto').value = projAtual; montarDeps('', projAtual, []); });
+  const at = A.filter(a => a.atrasada || (a.aberta && a.urg === 'Crítica') || (a.bloqueada && pd(a.inicio) && pd(a.inicio) <= HOJE)).sort((a,b) => urgRank(a.urg) - urgRank(b.urg) || b.diasAtraso - a.diasAtraso);
+  $('pAtencao').innerHTML = at.map(a => item(a, a.atrasada ? `<span class="alerta">${a.diasAtraso}d de atraso</span>${a.semContra ? ' · sem contramedida' : ''}` : a.bloqueada ? '🔒 aguardando ' + esc(a.pendentes.join(', ')) : 'crítica')).join('') || vazio('Nada pendente. 👏');
+  const px = A.filter(a => a.aberta && !a.atrasada && a.ate !== null && a.ate <= 30).sort((a,b) => a.ate - b.ate);
+  $('pProx').innerHTML = px.map(a => item(a, `${fd(a.vigente)}${a.ate === 0 ? ' · hoje' : ' · em ' + a.ate + 'd'}`)).join('') || vazio('Nada vence nos próximos 30 dias.');
+  const lim = new Date(HOJE); lim.setDate(lim.getDate() - 30);
+  const cc = A.filter(a => a.status === 'Concluída' && pd(a.concluida_em) && pd(a.concluida_em) >= lim).sort((a,b) => String(b.concluida_em).localeCompare(String(a.concluida_em)));
+  $('pConc').innerHTML = cc.map(a => item(a, 'em ' + fd(a.concluida_em))).join('') || vazio('Nada concluído nos últimos 30 dias.');
+  opcoes($('gProj'), [projAtual]); $('gProj').value = projAtual;
+  renderGantt();
+}
+function projetosReuniao() { return [...DB.Projetos].sort((a,b) => ordSem(a.nome) - ordSem(b.nome) || String(a.nome).localeCompare(String(b.nome),'pt-BR')); }
+function renderReuniao() {
+  const L = projetosReuniao();
+  if (!L.length) { $('rConteudo').innerHTML = vazio('Nenhum projeto cadastrado.'); $('rPos').textContent = ''; return; }
+  rIdx = Math.max(0, Math.min(rIdx, L.length - 1));
+  const p = L[rIdx], A = X.filter(a => a.projeto === p.nome), v = blocoAgg(A), s = semaforo(p.nome);
+  $('rPos').textContent = `Projeto ${rIdx + 1} de ${L.length}`;
+  const dec = A.filter(a => a.atrasada || (a.aberta && a.urg === 'Crítica')).sort((a,b) => urgRank(a.urg) - urgRank(b.urg) || b.diasAtraso - a.diasAtraso);
+  const ven = A.filter(a => a.aberta && !a.atrasada && a.ate !== null && a.ate <= 7).sort((a,b) => a.ate - b.ate);
+  const lim = new Date(HOJE); lim.setDate(lim.getDate() - 7);
+  const con = A.filter(a => a.status === 'Concluída' && pd(a.concluida_em) && pd(a.concluida_em) >= lim);
+  const reu = proxReuniao(p.nome);
+  $('rConteudo').innerHTML = `<div class="ptopo"><div class="rtopo"><h2><span class="sem ${s.cor}"></span>${esc(p.nome)}</h2><span class="pct">${Math.round(v.av*100)}%</span></div>
+      ${barra(v.av, 'var(--azul)')}<div class="small" style="margin-top:6px">${s.txt} · ${v.c} de ${v.t} ações concluídas${reu ? ` · próxima reunião ${fd(reu.data).slice(0,5)}${reu.hora ? ' ' + esc(reu.hora) : ''}` : ''}</div></div>
+    <div class="tres">
+      <div class="box"><h2 class="h-red">Precisa de decisão</h2>${dec.map(a => item(a, `<span class="alerta">${a.diasAtraso ? a.diasAtraso + 'd de atraso' : 'crítica'}</span> · ${a.semContra ? '<b>sem contramedida</b>' : esc(a.contramedida || '')}`)).join('') || vazio('Nada a decidir. 👏')}</div>
+      <div class="box"><h2>Vence nos próximos 7 dias</h2>${ven.map(a => item(a, fd(a.vigente) + (a.bloqueada ? ' · 🔒 aguardando ' + esc(a.pendentes.join(', ')) : ''))).join('') || vazio('Nada vence esta semana.')}</div>
+      <div class="box"><h2 class="h-ok">Concluído na última semana</h2>${con.map(a => item(a, 'em ' + fd(a.concluida_em))).join('') || vazio('Nada concluído na última semana.')}</div>
+    </div>`;
+}
+$('rAnt').onclick = () => { rIdx--; if (rIdx < 0) rIdx = projetosReuniao().length - 1; renderReuniao(); };
+$('rProx').onclick = () => { rIdx++; if (rIdx >= projetosReuniao().length) rIdx = 0; renderReuniao(); };
+$('rCheia').onclick = () => { const on = document.body.classList.toggle('cheia'); $('rCheia').textContent = on ? '✕ Sair da tela cheia' : '⛶ Tela cheia';
+  try { if (on) document.documentElement.requestFullscreen(); else if (document.fullscreenElement) document.exitFullscreen(); } catch {} };
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('cheia')) { document.body.classList.remove('cheia'); $('rCheia').textContent = '⛶ Tela cheia'; } });
+document.addEventListener('keydown', e => { if ($('t-reuniao').classList.contains('oculto') || document.querySelector('.modal.on')) return;
+  if (e.key === 'ArrowRight') $('rProx').click(); if (e.key === 'ArrowLeft') $('rAnt').click(); });
+$('btnVoltar').onclick = () => irPara('projetos');
+$('btnLinha').onclick = () => { const h = $('linhaBox').classList.toggle('oculto'); $('btnLinha').textContent = 'Linha do tempo ' + (h ? '▾' : '▴'); if (!h) renderGantt(); };
+$('btnCfg').onclick = () => irPara('config');
+$('aTodas').onchange = () => { renderTabela(filtrar(X)); rotular(); };
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('pc')) { e.preventDefault(); e.target.click(); } });
+
 function renderCartoes() {
   renderAgenda();
   const ab = X.filter(a => a.aberta);
-  $('resumo').innerHTML = `<b>${DB.Projetos.length}</b> projetos · <b>${ab.length}</b> ações em aberto · <b style="color:var(--atr)">${X.filter(a => a.atrasada).length}</b> atrasadas · <b style="color:var(--atr)">${ab.filter(a => a.urg === 'Crítica').length}</b> críticas`;
-  const L = [...DB.Projetos].sort((a,b) => String(a.nome).localeCompare(String(b.nome),'pt-BR'));
-  const icone = {'Em andamento':'🟢','Planejado':'🔵','Concluído':'✅','Suspenso':'⏸'};
+  const S = DB.Projetos.map(p => semaforo(p.nome).cor), cnt = c => S.filter(x => x === c).length;
+  $('resumo').innerHTML = `<b>${DB.Projetos.length}</b> projetos · <span class="sem vermelho"></span> <b>${cnt('vermelho')}</b> crítico(s) · <span class="sem amarelo"></span> <b>${cnt('amarelo')}</b> em atenção · <span class="sem verde"></span> <b>${cnt('verde')}</b> no ritmo`;
+  const L = [...DB.Projetos].sort((a,b) => ordSem(a.nome) - ordSem(b.nome) || String(a.nome).localeCompare(String(b.nome),'pt-BR'));
   $('pcards').innerHTML = L.length ? L.map(p => {
-    const A = X.filter(a => a.projeto === p.nome), v = blocoAgg(A);
-    const prox = A.filter(a => a.aberta && pd(a.vigente)).sort((a,b) => pd(a.vigente) - pd(b.vigente))[0];
-    return `<div class="pc" data-proj="${esc(p.nome)}"><div class="top"><h3>${esc(p.nome)}</h3><span class="pst">${icone[p.status] || '•'} ${esc(p.status)}</span></div>
+    const A = X.filter(a => a.projeto === p.nome), v = blocoAgg(A), s = semaforo(p.nome);
+    return `<div class="pc" data-proj="${esc(p.nome)}" role="button" tabindex="0"><div class="top"><h3><span class="sem ${s.cor}" title="${s.txt}"></span> ${esc(p.nome)}</h3><span class="pst">${esc(p.status)}</span></div>
       <div class="big">${Math.round(v.av*100)}% <span>executado</span></div>${barra(v.av, '')}
-      <div class="ln">${v.c} de ${v.t} ações concluídas${v.at ? ` · <span class="alerta">⚠ ${v.at} atrasada${v.at > 1 ? 's' : ''}</span>` : ''}</div>
-      ${prox ? `<div class="nx">Próxima entrega: <b>${esc(prox.acao)}</b> · ${fd(prox.vigente)}</div>` : ''}
-      ${(() => { const m = proxReuniao(p.nome); if (!m) return ''; const d = pd(m.data);
-        return `<div class="nx" style="border-top:none;padding-top:0">Próxima reunião: <b>${DIAS[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}${m.hora ? ' · ' + esc(m.hora) : ''}</b></div>`; })()}</div>`;
+      <div class="ln ${s.cor === 'vermelho' ? 'alerta' : ''}">${esc(s.frase)}</div></div>`;
   }).join('') : '<div class="vazio">Nenhum projeto cadastrado. Use "Gerenciar projetos".</div>';
 }
 
@@ -872,7 +984,7 @@ document.addEventListener('click', e => {
   if (t.dataset.acao) return abrirAcao(t.dataset.acao);
   if (t.dataset.resp) { $('fResp').value = t.dataset.resp; render(); return irPara('acoes'); }
   if (t.dataset.toggle !== undefined) return t.classList.toggle('open');
-  if (t.dataset.proj) { $('fProj').value = t.dataset.proj; render(); return irPara('painel'); }
+  if (t.dataset.proj) return abrirProjeto(t.dataset.proj);
   if (t.dataset.projEdit) return abrirProj(t.dataset.projEdit);
   if (t.dataset.respEdit) return abrirResp(t.dataset.respEdit);
 });
@@ -881,15 +993,15 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); })
 $('gProj').onchange = renderGantt; $('gConc').onchange = renderGantt;
 $('busca').oninput = () => { renderTabela(filtrar(X)); rotular(); };
 $('btnLimpar').onclick = () => { ['fResp','fProj','fFase','fStatus','fUrg'].forEach(id => $(id).value = ''); $('busca').value = ''; render(); };
-$('btnVerTodas').onclick = () => { verTodas = !verTodas; renderPainel(filtrar(X)); rotular(); };
+
 $('btnNovaAcao').onclick = () => abrirAcao('');
 $('btnNovoProj').onclick = () => abrirProj('');
 $('btnAtualizar').onclick = carregar;
 function irPara(t) {
-  document.querySelectorAll('#abas button').forEach(x => x.classList.toggle('on', x.dataset.t === t));
+  document.querySelectorAll('#abas button').forEach(x => x.classList.toggle('on', x.dataset.t === t || (t === 'projeto' && x.dataset.t === 'projetos')));
   if (t === 'config') preencherConfig();
   document.querySelector('.fbar').classList.toggle('oculto', t === 'config'); if (t === 'config') $('filtros').classList.add('oculto');
-  ['projetos','painel','acoes','gantt','concluidas','config'].forEach(s => $('t-' + s).classList.toggle('oculto', s !== t));
+  ['projetos','projeto','reuniao','acoes','config'].forEach(s => $('t-' + s).classList.toggle('oculto', s !== t));
   window.scrollTo(0, 0);
 }
 $('abas').onclick = e => { const b = e.target.closest('button'); if (b) irPara(b.dataset.t); };
