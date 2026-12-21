@@ -147,6 +147,19 @@ tr.atr td{background:#fff5f4}
   .gh,.gr,.gf{grid-template-columns:140px 1fr}
   .gl{font-size:12px}
 }
+.agenda{margin-bottom:18px}
+.semana{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.semana.fds{grid-template-columns:repeat(7,1fr)}
+.dia{background:var(--bege3);border:1px solid var(--bd);border-radius:12px;padding:8px;min-height:90px}
+.dia.hoje{background:linear-gradient(160deg,#fff,var(--bege2));border:2px solid var(--azul)}
+.dia h4{margin:0 0 6px;font-size:12px;color:var(--mut);font-weight:600;text-transform:capitalize}
+.dia.hoje h4{color:var(--azul)}
+.reu{background:#fff;border-left:3px solid var(--azul2);border-radius:6px;padding:5px 7px;margin-bottom:5px;font-size:12px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.reu:hover{background:var(--bege2)}
+.reu b{color:var(--azul)}.reu .small{display:block;font-size:11px}
+.nav-sem{display:flex;gap:6px;align-items:center}
+.nav-sem button{padding:4px 10px}
+@media(max-width:640px){.semana,.semana.fds{grid-template-columns:1fr}.dia{min-height:auto}.dia.vazio-m{display:none}}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1d2330;color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:20}
 .oculto{display:none!important}
 </style>
@@ -184,6 +197,12 @@ tr.atr td{background:#fff5f4}
 <main>
   <section id="t-projetos">
     <p class="resumo" id="resumo"></p>
+    <div class="box agenda">
+      <h2><span>Agenda da semana <span class="small" id="semTxt"></span></span>
+        <span class="nav-sem"><button id="semAnt" title="Semana anterior">◀</button><button id="semHoje">Hoje</button><button id="semProx" title="Próxima semana">▶</button>
+        <button class="pri edit" id="btnNovaReu">+ Reunião</button></span></h2>
+      <div id="semana"></div>
+    </div>
     <div class="pcards" id="pcards"></div>
     <p style="margin-top:18px"><button class="link" id="btnGerenciar">Gerenciar projetos ▾</button></p>
     <div class="box oculto" id="gerProj"><h2>Cadastro de projetos <button class="pri edit" id="btnNovoProj">+ Novo projeto</button></h2><div id="tabProj"></div></div>
@@ -291,6 +310,24 @@ tr.atr td{background:#fff5f4}
   </div>
 </div></div>
 
+<!-- Modal reunião -->
+<div class="modal" id="mReu"><div class="mbox">
+  <h3 id="mReuTit">Reunião</h3>
+  <div class="form">
+    <input type="hidden" id="re_id">
+    <label class="full">Assunto<input id="re_assunto" maxlength="200"></label>
+    <label>Data<input type="date" id="re_data"></label>
+    <label>Hora<input type="time" id="re_hora"></label>
+    <label>Projeto (opcional)<select id="re_projeto"></select></label>
+    <label>Local ou link<input id="re_local" maxlength="300"></label>
+    <label class="full">Participantes<input id="re_participantes" maxlength="300" placeholder="Ex.: Bruno, Carla, equipe da prefeitura"></label>
+  </div>
+  <div class="macoes">
+    <button class="dan edit" id="btnExcluirReu">Excluir</button>
+    <span class="hb"><button data-fechar>Fechar</button><button class="pri edit" id="btnSalvarReu">Salvar</button></span>
+  </div>
+</div></div>
+
 <!-- Modal projeto -->
 <div class="modal" id="mProj"><div class="mbox">
   <h3>Projeto</h3>
@@ -324,7 +361,7 @@ const URG_COR = {'Crítica':'var(--u-critica)','Alta':'var(--u-alta)','Média':'
 const COR = {'Não iniciada':'var(--ini)','Em andamento':'var(--and)','Concluída':'var(--ok)','Cancelada':'var(--can)','Atrasada':'var(--atr)'};
 const PROJ_ST = ['Planejado','Em andamento','Concluído','Suspenso'];
 const DEMO = !API_URL;
-let DB = {Config:[], Projetos:[], Acoes:[], Responsaveis:[]};
+let DB = {Config:[], Projetos:[], Acoes:[], Responsaveis:[], Reunioes:[]};
 let X = []; // ações enriquecidas
 let senha = '', verTodas = false;
 const $ = id => document.getElementById(id);
@@ -396,14 +433,14 @@ function filtrar(lista) {
 // ---------- dados ----------
 async function carregar() {
   if (DEMO) {
-    try { const s = localStorage.getItem('dashDemo2'); DB = s ? JSON.parse(s) : demoDados(); } catch { DB = demoDados(); }
+    try { const s = localStorage.getItem('dashDemo3'); DB = Object.assign({Reunioes:[]}, s ? JSON.parse(s) : demoDados()); } catch { DB = demoDados(); }
     render(); return;
   }
   $('modo').textContent = 'Carregando…';
   try {
     const r = await fetch(API_URL); const j = await r.json();
     if (!j.ok) throw new Error(j.erro);
-    DB = Object.assign({Config:[], Projetos:[], Acoes:[], Responsaveis:[]}, j.data); render();
+    DB = Object.assign({Config:[], Projetos:[], Acoes:[], Responsaveis:[], Reunioes:[]}, j.data); render();
   } catch (e) { toast('Erro ao carregar: ' + e.message); }
   atualizarModo();
 }
@@ -413,19 +450,19 @@ async function enviar(op, aba, extra) {
     const k = aba === 'Responsaveis' ? 'nome' : 'id';
     if (op === 'salvar') {
       const reg = extra.registro;
-      if (!reg[k]) { const pre = aba === 'Projetos' ? 'P' : 'A';
+      if (!reg[k]) { const pre = aba === 'Projetos' ? 'P' : aba === 'Reunioes' ? 'R' : 'A';
         reg[k] = pre + (Math.max(0, ...DB[aba].map(x => +(String(x.id).match(/\d+$/) || [0])[0])) + 1); }
       const i = DB[aba].findIndex(x => x[k] === reg[k]);
       if (i >= 0) DB[aba][i] = reg; else DB[aba].push(reg);
     } else DB[aba] = DB[aba].filter(x => x[k] !== extra.chave);
-    try { localStorage.setItem('dashDemo2', JSON.stringify(DB)); } catch {}
+    try { localStorage.setItem('dashDemo3', JSON.stringify(DB)); } catch {}
     render(); return true;
   }
   try {
     const r = await fetch(API_URL, {method:'POST', body: JSON.stringify({op, aba, senha, ...extra})});
     const j = await r.json();
     if (!j.ok) { toast(j.erro); if (/senha/i.test(j.erro)) sair(); return false; }
-    DB = Object.assign({Config:[], Projetos:[], Acoes:[], Responsaveis:[]}, j.data); render(); return true;
+    DB = Object.assign({Config:[], Projetos:[], Acoes:[], Responsaveis:[], Reunioes:[]}, j.data); render(); return true;
   } catch (e) { toast('Erro ao salvar: ' + e.message); return false; }
 }
 
@@ -655,7 +692,54 @@ function rotular() { // rótulos das colunas para o modo cartão no celular
     t.querySelectorAll('tr').forEach(tr => [...tr.children].forEach((td, i) => { if (td.tagName === 'TD' && !td.dataset.l) { td.dataset.l = ths[i] || ''; td.innerHTML = '<span class="v">' + td.innerHTML + '</span>'; } }));
   });
 }
+// ---------- agenda ----------
+let semOff = 0;
+const DIAS = ['dom','seg','ter','qua','qui','sex','sáb'];
+function inicioSemana(off) { const d = new Date(HOJE); const w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w + off * 7); return d; }
+const reuOrd = (a, b) => String(a.data).localeCompare(String(b.data)) || String(a.hora).localeCompare(String(b.hora));
+function renderAgenda() {
+  const ini = inicioSemana(semOff), dias = [...Array(7)].map((_, i) => { const d = new Date(ini); d.setDate(d.getDate() + i); return d; });
+  const R = (DB.Reunioes || []).filter(x => x.data);
+  const doDia = d => R.filter(x => x.data === iso(d)).sort(reuOrd);
+  const fds = doDia(dias[5]).length || doDia(dias[6]).length;
+  const vis = fds ? dias : dias.slice(0, 5);
+  const fim = vis[vis.length - 1];
+  $('semTxt').textContent = semOff === 0 ? '· esta semana' : `· ${ini.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'})} a ${fim.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'})}`;
+  $('semana').className = 'semana' + (fds ? ' fds' : '');
+  $('semana').innerHTML = vis.map(d => { const L = doDia(d), hoje = iso(d) === iso(HOJE);
+    return `<div class="dia ${hoje ? 'hoje' : ''} ${L.length ? '' : 'vazio-m'}"><h4>${DIAS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}${hoje ? ' · hoje' : ''}</h4>
+      ${L.map(x => `<div class="reu" data-reu="${esc(x.id)}"><b>${esc(x.hora || '--:--')}</b> ${esc(x.assunto)}${x.projeto ? `<span class="small">${esc(x.projeto)}</span>` : ''}${x.local ? `<span class="small">📍 ${esc(x.local)}</span>` : ''}</div>`).join('') || '<span class="small">—</span>'}</div>`; }).join('');
+  if (!vis.some(d => doDia(d).length)) $('semana').innerHTML += '';
+}
+function proxReuniao(proj) {
+  const agora = iso(HOJE);
+  return (DB.Reunioes || []).filter(x => x.projeto === proj && x.data >= agora).sort(reuOrd)[0];
+}
+function abrirReu(id) {
+  const x = (DB.Reunioes || []).find(r => r.id === id) || {data: iso(HOJE), projeto: $('fProj').value};
+  opcoes($('re_projeto'), nomesProj(), '—');
+  ['id','assunto','data','hora','projeto','local','participantes'].forEach(k => $('re_' + k).value = x[k] || '');
+  $('mReuTit').textContent = id ? 'Reunião' : 'Nova reunião';
+  $('btnExcluirReu').style.display = id ? '' : 'none';
+  $('mReu').classList.add('on'); atualizarModo();
+}
+$('btnNovaReu').onclick = () => abrirReu('');
+$('semAnt').onclick = () => { semOff--; renderAgenda(); };
+$('semProx').onclick = () => { semOff++; renderAgenda(); };
+$('semHoje').onclick = () => { semOff = 0; renderAgenda(); };
+$('btnSalvarReu').onclick = async () => {
+  const x = {}; ['id','assunto','data','hora','projeto','local','participantes'].forEach(k => x[k] = $('re_' + k).value.trim());
+  if (!x.assunto) return toast('Preencha o assunto');
+  if (!x.data) return toast('Preencha a data');
+  if (await enviar('salvar', 'Reunioes', {registro: x})) { fechar(); toast('Reunião salva'); }
+};
+$('btnExcluirReu').onclick = async () => {
+  if (!confirm('Excluir esta reunião?')) return;
+  if (await enviar('excluir', 'Reunioes', {chave: $('re_id').value})) { fechar(); toast('Reunião excluída'); }
+};
+
 function renderCartoes() {
+  renderAgenda();
   const ab = X.filter(a => a.aberta);
   $('resumo').innerHTML = `<b>${DB.Projetos.length}</b> projetos · <b>${ab.length}</b> ações em aberto · <b style="color:var(--atr)">${X.filter(a => a.atrasada).length}</b> atrasadas · <b style="color:var(--atr)">${ab.filter(a => a.urg === 'Crítica').length}</b> críticas`;
   const L = [...DB.Projetos].sort((a,b) => String(a.nome).localeCompare(String(b.nome),'pt-BR'));
@@ -666,7 +750,9 @@ function renderCartoes() {
     return `<div class="pc" data-proj="${esc(p.nome)}"><div class="top"><h3>${esc(p.nome)}</h3><span class="pst">${icone[p.status] || '•'} ${esc(p.status)}</span></div>
       <div class="big">${Math.round(v.av*100)}% <span>executado</span></div>${barra(v.av, '')}
       <div class="ln">${v.c} de ${v.t} ações concluídas${v.at ? ` · <span class="alerta">⚠ ${v.at} atrasada${v.at > 1 ? 's' : ''}</span>` : ''}</div>
-      ${prox ? `<div class="nx">Próxima entrega: <b>${esc(prox.acao)}</b> · ${fd(prox.vigente)}</div>` : ''}</div>`;
+      ${prox ? `<div class="nx">Próxima entrega: <b>${esc(prox.acao)}</b> · ${fd(prox.vigente)}</div>` : ''}
+      ${(() => { const m = proxReuniao(p.nome); if (!m) return ''; const d = pd(m.data);
+        return `<div class="nx" style="border-top:none;padding-top:0">Próxima reunião: <b>${DIAS[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}${m.hora ? ' · ' + esc(m.hora) : ''}</b></div>`; })()}</div>`;
   }).join('') : '<div class="vazio">Nenhum projeto cadastrado. Use "Gerenciar projetos".</div>';
 }
 
@@ -772,9 +858,10 @@ const fechar = () => document.querySelectorAll('.modal').forEach(m => m.classLis
 // ---------- eventos ----------
 document.addEventListener('click', e => {
   const lp = e.target.closest('[data-limpa]'); if (lp) { $(lp.dataset.limpa).value = ''; return render(); }
-  const t = e.target.closest('[data-acao],[data-resp],[data-proj],[data-proj-edit],[data-resp-edit],[data-fechar],[data-toggle]');
+  const t = e.target.closest('[data-reu],[data-acao],[data-resp],[data-proj],[data-proj-edit],[data-resp-edit],[data-fechar],[data-toggle]');
   if (!t) { if (e.target.classList.contains('modal')) fechar(); return; }
   if (t.dataset.fechar !== undefined) return fechar();
+  if (t.dataset.reu) return abrirReu(t.dataset.reu);
   if (t.dataset.acao) return abrirAcao(t.dataset.acao);
   if (t.dataset.resp) { $('fResp').value = t.dataset.resp; render(); return irPara('acoes'); }
   if (t.dataset.toggle !== undefined) return t.classList.toggle('open');
@@ -822,6 +909,11 @@ function demoDados() {
       {id:'P1', nome:BG, gerente:'Bruno', inicio:d(-90), fim:d(270), status:'Em andamento'},
       {id:'P2', nome:CI, gerente:'Ana', inicio:d(-30), fim:d(120), status:'Em andamento'},
       {id:'P3', nome:LV, gerente:'Bruno', inicio:d(-20), fim:d(330), status:'Planejado'}],
+    Reunioes: (() => { const s = new Date(HOJE); s.setDate(s.getDate() - (s.getDay() + 6) % 7); const w = n => { const x = new Date(s); x.setDate(x.getDate() + n); return iso(x); };
+      return [{id:'R1', data:w(0), hora:'09:00', assunto:'Alinhamento semanal', projeto:'', participantes:'Toda a equipe', local:'Sala de reunião'},
+        {id:'R2', data:w(1), hora:'15:00', assunto:'Licença ambiental com o órgão', projeto:BG, participantes:'Carla, Bruno', local:'Secretaria de Meio Ambiente'},
+        {id:'R3', data:w(3), hora:'10:30', assunto:'Revisão da grade dos cursos', projeto:CI, participantes:'Ana, Diego', local:'Google Meet'},
+        {id:'R4', data:w(4), hora:'14:00', assunto:'Proposta de compra do terreno', projeto:LV, participantes:'Diego', local:'Cartório'}]; })(),
     Acoes: [
       A('A1','Estudo de viabilidade','Diego',BG,'Planejamento',-90,-60,'Concluída',{op:20000,or:18000,ce:-62}),
       A('A2','Projeto urbanístico','Bruno',BG,'Planejamento',-60,-25,'Concluída',{op:45000,or:47000,dep:'A1',ce:-20}),
