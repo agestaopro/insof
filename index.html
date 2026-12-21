@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestão de Projetos</title>
+<style>
+:root{/* Paleta da marca — troque aqui pelas cores oficiais */
+--azul:#1f3a5f;--azul2:#2e5c8a;--azul3:#6f93b8;--bege:#e8dcc8;--bege2:#f5efe6;--bege3:#fbf8f3;
+--bg:var(--bege3);--card:#fff;--tx:#1f2a37;--mut:#6b6458;--bd:#e9e1d3;--pri:var(--azul2);--hd:var(--azul);
+--ok:#1a9b5b;--and:#2f7fd8;--ini:#8a94a6;--atr:#d92d20;--can:#b8bec9;--rep:#d97706;
+--u-critica:#d92d20;--u-alta:#f97316;--u-media:#eab308;--u-baixa:#22a06b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:14px}
+header{background:linear-gradient(120deg,var(--azul) 0%,var(--azul2) 100%);color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.marca{display:flex;align-items:center;gap:12px}
+.marca img{height:38px;max-width:140px;object-fit:contain;background:#fff;border-radius:6px;padding:3px}
+.marca h1{font-size:18px;margin:0}.marca .sub{font-size:12px;opacity:.8}
+.hb{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tag{font-size:12px;padding:3px 9px;border-radius:10px;background:rgba(255,255,255,.15)}
+button{font:inherit;border:1px solid var(--bd);background:#fff;color:var(--tx);padding:7px 12px;border-radius:8px;cursor:pointer}
+button.pri{background:linear-gradient(120deg,var(--azul),var(--azul2));color:#fff;border-color:var(--azul)}
+button.dan{background:var(--atr);color:#fff;border-color:var(--atr)}
+button.link{border:none;background:none;color:var(--pri);padding:2px 4px}
+header button{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
+nav{display:flex;gap:2px;padding:0 16px;background:var(--bege2);border-bottom:1px solid var(--bd);overflow-x:auto}
+nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav button{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;padding:12px 14px;color:var(--mut);white-space:nowrap}
+nav button.on{color:var(--azul);border-bottom-color:var(--azul);font-weight:700}
+.fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;max-width:1320px;margin:0 auto}
+.chip{background:var(--azul);color:#fff;border:none;border-radius:16px;padding:4px 10px;font-size:12px}
+.filtros{display:flex;flex-wrap:wrap;gap:10px;padding:12px 16px;background:linear-gradient(180deg,var(--bege2),var(--bege3));border-bottom:1px solid var(--bd);align-items:end}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:4px}
+select,input,textarea{font:inherit;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:#fff;color:var(--tx);min-width:140px}
+main{padding:16px;max-width:1320px;margin:0 auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.card{background:linear-gradient(135deg,#fff 0%,var(--bege2) 100%);border:1px solid var(--bd);border-radius:14px;padding:16px}
+.card .n{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.card .l{color:var(--mut);font-size:12px}.card .s{font-size:11px;color:var(--mut);margin-top:2px}
+.card.r .n{color:var(--atr)}.card.y .n{color:var(--rep)}.card.g .n{color:var(--ok)}.card.b .n{color:var(--azul2)}
+.card.az{background:linear-gradient(135deg,var(--azul) 0%,var(--azul2) 100%);border:none;color:#fff}.card.az .l,.card.az .s{color:rgba(255,255,255,.8)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.box{background:linear-gradient(180deg,#fff 0%,#fff 70%,var(--bege3) 100%);border:1px solid var(--bd);border-radius:14px;padding:18px;margin-bottom:16px;overflow-x:auto}
+.box h2{color:var(--azul);font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.box h3{font-size:13px;margin:18px 0 6px;color:var(--mut)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600;white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--bege2)}
+tr.atr td{background:#fff5f4}
+.st,.ub{font-size:12px;padding:2px 8px;border-radius:10px;white-space:nowrap;color:#fff;display:inline-block}
+.ub.m{outline:2px solid rgba(0,0,0,.25);outline-offset:-2px}
+.lock{font-size:12px;color:var(--rep);white-space:nowrap}
+.alerta{color:var(--atr);font-weight:600}
+.small{font-size:12px;color:var(--mut)}
+.vazio{color:var(--mut);padding:12px 0}
+.br{display:grid;grid-template-columns:150px 1fr;gap:4px 10px;align-items:center;padding:8px 4px;cursor:pointer;border-radius:6px;border-bottom:1px solid #f0f2f5}
+.br:hover{background:var(--bege2)}
+.br .lab{grid-row:span 2;font-weight:600}
+.br .lin{display:grid;grid-template-columns:90px 1fr 46px;gap:8px;align-items:center;font-size:12px;color:var(--mut)}
+.bar{height:10px;background:#edf0f5;border-radius:5px;overflow:hidden}
+.bar>div{height:100%;border-radius:5px}
+.br .det{grid-column:2;font-size:12px;color:var(--mut)}
+@media(max-width:600px){.br{grid-template-columns:1fr}.br .lab{grid-row:auto}.br .det{grid-column:1}}
+/* Gantt */
+#gantt{overflow-x:auto}
+.gantt{min-width:780px}
+.gl{position:sticky;left:0;z-index:4;background:#fff}.gf .gl{background:var(--bege)}.gh .gl{background:#fff}
+.gh,.gr,.gf{display:grid;grid-template-columns:250px 1fr;align-items:center}
+.gh{border-bottom:1px solid var(--bd);font-size:11px;color:var(--mut);height:28px}
+.gf{background:linear-gradient(90deg,var(--bege),var(--bege3));font-weight:700;font-size:12px;color:var(--hd);height:26px;border-bottom:1px solid var(--bd)}
+.gf .gl{padding:4px 8px}
+.gr{border-bottom:1px solid #f0f2f5;min-height:40px}
+.gl{padding:6px 8px;font-size:13px;overflow:hidden}
+.gl .small{display:block}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.gt{position:relative;height:40px}
+.gh .gt{height:28px}.gf .gt{height:26px}
+.gm{position:absolute;top:0;bottom:0;border-left:1px solid #eef0f4;padding-left:4px;line-height:28px;white-space:nowrap}
+.gb{position:absolute;top:12px;height:16px;border-radius:5px;cursor:pointer;min-width:4px;overflow:hidden}
+.gb>i{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.35)}
+.go{position:absolute;top:8px;height:24px;border-left:2px dashed #111;opacity:.7;z-index:3;pointer-events:none}
+.ghoje{position:absolute;top:0;bottom:0;border-left:2px solid var(--atr);z-index:2}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:10px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(16,24,40,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:14px;padding:18px;width:100%;max-width:680px;max-height:94vh;overflow:auto}
+.mbox h3{margin:0 0 14px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form .full{grid-column:1/-1}
+.form input,.form select,.form textarea{min-width:0;width:100%}
+.form fieldset{grid-column:1/-1;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin:0}
+.form legend{font-size:12px;color:var(--mut);padding:0 4px}
+.deps{display:flex;flex-direction:column;gap:4px;max-height:160px;overflow:auto}
+.deps label{flex-direction:row;align-items:center;gap:8px;color:var(--tx);font-size:13px}
+.deps input{min-width:auto;width:auto}
+.info{font-size:12px;color:var(--mut);margin-top:6px}
+@media(max-width:560px){.form{grid-template-columns:1fr}}
+.macoes{display:flex;justify-content:space-between;gap:8px;margin-top:16px;flex-wrap:wrap}
+.resumo{font-size:15px;color:var(--azul);margin:0 0 14px}.resumo b{font-size:17px}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.pc{border-radius:16px;padding:18px;cursor:pointer;border:1px solid var(--bd);background:linear-gradient(150deg,#fff 0%,var(--bege2) 60%,var(--bege) 100%);transition:transform .15s,box-shadow .15s}
+.pc:nth-child(3n+2){background:linear-gradient(150deg,#fff 0%,#eef3f8 60%,#dbe6f1 100%)}
+.pc:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(31,58,95,.12)}
+.pc .top{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.pc h3{margin:0;font-size:16px;color:var(--azul)}
+.pc .pst{font-size:12px;white-space:nowrap;color:var(--mut)}
+.pc .big{font-size:30px;font-weight:700;color:var(--azul);margin:12px 0 4px}
+.pc .big span{font-size:13px;font-weight:400;color:var(--mut)}
+.pc .bar{height:10px;background:rgba(31,58,95,.1)}
+.pc .bar>div{background:linear-gradient(90deg,var(--azul3),var(--azul))}
+.pc .ln{font-size:13px;margin-top:10px;color:var(--tx)}
+.pc .nx{font-size:12px;color:var(--mut);margin-top:6px;border-top:1px dashed var(--bd);padding-top:8px}
+.rs{padding:10px 4px;border-bottom:1px solid var(--bd);cursor:pointer}
+.rs .lin{display:grid;grid-template-columns:120px 1fr 44px;gap:10px;align-items:center}
+.rs .bar>div{background:linear-gradient(90deg,var(--azul3),var(--azul))}
+.rs .det{display:none;font-size:12px;color:var(--mut);margin:8px 0 0 130px;line-height:1.7}
+.rs.open .det{display:block}
+@media(max-width:600px){.rs .lin{grid-template-columns:90px 1fr 40px}.rs .det{margin-left:0}}
+
+/* ---------- celular ---------- */
+@media(max-width:640px){
+  main{padding:12px}
+  header{padding:10px 12px}.marca h1{font-size:16px}
+  nav{padding:0 6px}nav button{padding:11px 10px;font-size:13px}
+  .box{padding:14px}
+  .box h2 .hb{width:100%}.box h2 input{flex:1}
+  .cards{grid-template-columns:1fr 1fr}
+  .filtros label,.filtros select{width:100%}.filtros label{flex:1 1 45%}
+  /* tabelas viram cartões */
+  .box table,.box tbody,.box tr,.box td{display:block;width:100%}
+  .box tr:first-child{display:none}
+  .box tr{border:1px solid var(--bd);border-radius:12px;margin-bottom:10px;padding:6px 10px;background:#fff}
+  .box tr.atr{background:#fff5f4}.box tr.atr td{background:none}
+  .box td{border:none;padding:4px 0;display:flex;gap:10px;justify-content:space-between;text-align:right}
+  .box td:first-child{display:block;text-align:left;font-weight:600;font-size:15px;padding-bottom:6px;border-bottom:1px dashed var(--bd);margin-bottom:4px}
+  .box td::before{content:attr(data-l);color:var(--mut);font-size:12px;font-weight:400;text-align:left;flex-shrink:0}
+  .box td:first-child::before{content:none}
+  .box td.num{text-align:right}
+  .box td .v{text-align:right}
+  /* gantt */
+  .gantt{min-width:620px}
+  .gh,.gr,.gf{grid-template-columns:140px 1fr}
+  .gl{font-size:12px}
+}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1d2330;color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:20}
+.oculto{display:none!important}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="marca"><img id="logo" class="oculto" alt="Logo"><div><h1 id="empresa">Gestão de Projetos</h1><div class="sub" id="titulo"></div></div></div>
+  <div class="hb">
+    <span class="tag" id="modo">…</span>
+    <button id="btnAtualizar" title="Recarregar dados">↻ Atualizar</button>
+    <button id="btnLogin">Entrar para editar</button>
+  </div>
+</header>
+
+<nav id="abas">
+  <button data-t="projetos" class="on">Projetos</button>
+  <button data-t="painel">Painel</button>
+  <button data-t="acoes">Ações</button>
+  <button data-t="gantt">Gantt</button>
+  <button data-t="concluidas">Concluídas</button>
+</nav>
+
+<div class="fbar"><button id="btnFiltrar">⚲ Filtrar</button><span id="chips" class="hb"></span></div>
+<div class="filtros oculto" id="filtros">
+  <label>Responsável<select id="fResp"></select></label>
+  <label>Projeto<select id="fProj"></select></label>
+  <label>Fase<select id="fFase"></select></label>
+  <label>Status<select id="fStatus"></select></label>
+  <label>Urgência<select id="fUrg"></select></label>
+  <button id="btnLimpar">Limpar filtros</button>
+</div>
+
+<main>
+  <section id="t-projetos">
+    <p class="resumo" id="resumo"></p>
+    <div class="pcards" id="pcards"></div>
+    <p style="margin-top:18px"><button class="link" id="btnGerenciar">Gerenciar projetos ▾</button></p>
+    <div class="box oculto" id="gerProj"><h2>Cadastro de projetos <button class="pri edit" id="btnNovoProj">+ Novo projeto</button></h2><div id="tabProj"></div></div>
+  </section>
+
+  <section id="t-painel" class="oculto">
+    <div class="cards" id="cards"></div>
+    <div class="box">
+      <h2>Ações mais críticas com atraso <button id="btnVerTodas">Ver todas</button></h2>
+      <div id="criticas"></div>
+    </div>
+    <div class="grid2">
+      <div class="box"><h2>Realizado por responsável <span class="small">toque no nome para detalhes</span></h2><div id="porResp"></div></div>
+      <div class="box"><h2>Vencem nos próximos 7 dias</h2><div id="proximas"></div></div>
+    </div>
+  </section>
+
+  <section id="t-acoes" class="oculto">
+    <div class="box">
+      <h2>Ações em aberto
+        <span class="hb"><input id="busca" placeholder="Buscar ação ou contramedida…"><button class="pri edit" id="btnNovaAcao">+ Nova ação</button></span>
+      </h2>
+      <div id="tabAcoes"></div>
+    </div>
+  </section>
+
+  <section id="t-gantt" class="oculto">
+    <div class="box">
+      <h2>Gantt
+        <span class="hb"><label class="small">Projeto <select id="gProj"></select></label>
+        <label class="small" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="gConc" style="min-width:auto"> mostrar concluídas</label></span>
+      </h2>
+      <div id="gantt"></div>
+      <div class="leg">
+        <span><i style="background:var(--ini)"></i>Não iniciada</span><span><i style="background:var(--and)"></i>Em andamento</span>
+        <span><i style="background:var(--ok)"></i>Concluída</span><span><i style="background:var(--atr)"></i>Atrasada</span>
+        <span><i style="border-left:2px dashed #111;border-radius:0;width:2px"></i>Prazo original</span>
+        <span><i style="background:var(--atr);width:2px;border-radius:0"></i>Hoje</span>
+        <span>Parte clara da barra = avanço físico · ● cor = urgência · 🔒 aguardando ação anterior</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="t-concluidas" class="oculto">
+    <div class="cards" id="cardsConc"></div>
+    <div class="box"><h2>Ações concluídas</h2><div id="tabConc"></div>
+      <h3>Canceladas</h3><div id="tabCanc"></div></div>
+  </section>
+
+</main>
+
+<!-- Modal ação -->
+<div class="modal" id="mAcao"><div class="mbox">
+  <h3 id="mAcaoTit">Ação</h3>
+  <div class="form">
+    <input type="hidden" id="a_id">
+    <label class="full">Ação<input id="a_acao" maxlength="300"></label>
+    <label>Responsável<select id="a_responsavel"></select></label>
+    <label>Projeto<select id="a_projeto"></select></label>
+    <label>Fase<select id="a_fase"></select></label>
+    <label>Status<select id="a_status"></select></label>
+    <label>Início<input type="date" id="a_inicio"></label>
+    <label>Prazo final (original)<input type="date" id="a_prazo"></label>
+    <label>Novo prazo<input type="date" id="a_novo_prazo"></label>
+    <label>Concluída em<input type="date" id="a_concluida_em"></label>
+    <label class="full">Contramedida<textarea id="a_contramedida" rows="2" maxlength="1000"></textarea></label>
+    <label>Avanço físico (%)<input type="number" id="a_avanco" min="0" max="100" step="1"></label>
+    <label>Urgência<select id="a_urgencia"></select></label>
+    <label>Orçamento previsto (R$)<input type="number" id="a_orcamento_previsto" min="0" step="0.01"></label>
+    <label>Orçamento realizado (R$)<input type="number" id="a_orcamento_realizado" min="0" step="0.01"></label>
+    <fieldset><legend>Esta ação precisa que outra aconteça antes?</legend>
+      <div class="deps" id="a_deps"></div>
+      <div class="info" id="a_libera"></div>
+    </fieldset>
+  </div>
+  <div class="macoes">
+    <span class="hb"><button class="dan edit" id="btnExcluirAcao">Excluir</button><button class="edit" id="btnReabrir">Reabrir ação</button></span>
+    <span class="hb"><button data-fechar>Fechar</button><button class="pri edit" id="btnSalvarAcao">Salvar</button></span>
+  </div>
+</div></div>
+
+<!-- Modal projeto -->
+<div class="modal" id="mProj"><div class="mbox">
+  <h3>Projeto</h3>
+  <div class="form">
+    <input type="hidden" id="p_id">
+    <label class="full">Nome<input id="p_nome" maxlength="200"></label>
+    <label>Gerente<select id="p_gerente"></select></label>
+    <label>Status<select id="p_status"></select></label>
+    <label>Início<input type="date" id="p_inicio"></label>
+    <label>Fim<input type="date" id="p_fim"></label>
+  </div>
+  <div class="macoes">
+    <button class="dan edit" id="btnExcluirProj">Excluir</button>
+    <span class="hb"><button data-fechar>Fechar</button><button class="pri edit" id="btnSalvarProj">Salvar</button></span>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======================= CONFIGURAÇÃO =======================
+   Cole aqui o link do App da Web do Apps Script (termina em /exec).
+   Vazio = MODO DEMONSTRAÇÃO (dados de exemplo só neste navegador). */
+const API_URL = '';
+/* ============================================================ */
+
+const STATUS = ['Não iniciada', 'Em andamento', 'Concluída', 'Cancelada'];
+const FASES = ['Planejamento', 'Execução', 'Controle'];
+const URG = ['Crítica', 'Alta', 'Média', 'Baixa'];
+const URG_COR = {'Crítica':'var(--u-critica)','Alta':'var(--u-alta)','Média':'var(--u-media)','Baixa':'var(--u-baixa)'};
+const COR = {'Não iniciada':'var(--ini)','Em andamento':'var(--and)','Concluída':'var(--ok)','Cancelada':'var(--can)','Atrasada':'var(--atr)'};
+const PROJ_ST = ['Planejado','Em andamento','Concluído','Suspenso'];
+const DEMO = !API_URL;
+let DB = {Config:[], Projetos:[], Acoes:[], Responsaveis:[]};
+let X = []; // ações enriquecidas
+let senha = '', verTodas = false;
+const $ = id => document.getElementById(id);
+
+// ---------- utilidades ----------
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd = s => { if (!s) return null; const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? new Date(+m[1], m[2]-1, +m[3]) : null; };
+const HOJE = (() => { const d = new Date(); d.setHours(0,0,0,0); return d; })();
+const dias = (a, b) => Math.round((b - a) / 86400000);
+const fd = s => { const d = pd(s); return d ? d.toLocaleDateString('pt-BR') : '—'; };
+const iso = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const num = v => { const n = Number(String(v ?? '').replace(',', '.')); return isNaN(n) ? 0 : n; };
+const brl = v => v.toLocaleString('pt-BR', {style:'currency', currency:'BRL', maximumFractionDigits:0});
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const abertos = a => a.status !== 'Concluída' && a.status !== 'Cancelada';
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 3000); }
+const cfg = k => (DB.Config.find(c => c.chave === k) || {}).valor || '';
+
+// ---------- regras: atraso, dependências, urgência ----------
+function enriquecerTudo() {
+  const base = DB.Acoes.map(a => {
+    const vig = a.novo_prazo || a.prazo, dv = pd(vig);
+    const ab = abertos(a);
+    const atrasada = !!(ab && dv && dv < HOJE);
+    let av = num(a.avanco_fisico); if (av > 1) av = av / 100; if (a.status === 'Concluída') av = 1;
+    return {...a, vigente: vig, aberta: ab, atrasada, diasAtraso: atrasada ? dias(dv, HOJE) : 0,
+      ate: dv ? dias(HOJE, dv) : null, replanejada: !!a.novo_prazo, semContra: atrasada && !String(a.contramedida||'').trim(),
+      av: Math.max(0, Math.min(1, av)), prev: num(a.orcamento_previsto), real: num(a.orcamento_realizado),
+      deps: String(a.depende_de || '').split(/[,;\s]+/).map(s => s.trim()).filter(Boolean)};
+  });
+  const byId = Object.fromEntries(base.map(a => [a.id, a]));
+  base.forEach(a => {
+    a.deps = a.deps.filter(id => byId[id] && id !== a.id);
+    a.pendentes = a.deps.filter(id => byId[id].status !== 'Concluída' && byId[id].status !== 'Cancelada');
+    a.bloqueada = a.aberta && a.pendentes.length > 0;
+    a.libera = base.filter(b => b.deps.includes(a.id)).map(b => b.id);
+  });
+  // ações abertas que dependem desta, direta ou indiretamente
+  base.forEach(a => {
+    const vistos = new Set(), fila = [...a.libera];
+    while (fila.length) { const id = fila.shift(); if (vistos.has(id)) continue; vistos.add(id); fila.push(...byId[id].libera); }
+    a.trava = [...vistos].filter(id => byId[id].aberta).length;
+    let p = 0;
+    if (a.aberta) {
+      if (a.diasAtraso > 7) p += 3; else if (a.diasAtraso >= 1) p += 2;
+      else if (a.ate !== null && a.ate <= 3) p += 2; else if (a.ate !== null && a.ate <= 7) p += 1;
+      p += Math.min(a.trava, 3);
+    }
+    a.pontos = p;
+    a.urgSug = !a.aberta ? '' : p >= 5 ? 'Crítica' : p >= 3 ? 'Alta' : p >= 1 ? 'Média' : 'Baixa';
+    a.urg = !a.aberta ? '' : (URG.includes(a.urgencia) ? a.urgencia : a.urgSug);
+    a.urgManual = a.aberta && URG.includes(a.urgencia);
+  });
+  X = base;
+}
+const urgRank = u => { const i = URG.indexOf(u); return i < 0 ? 9 : i; };
+const urgTag = a => a.urg ? `<span class="ub ${a.urgManual ? 'm' : ''}" style="background:${URG_COR[a.urg]};${a.urg==='Média'?'color:#3b2f00':''}" title="${a.urgManual ? 'Definida manualmente' : 'Sugerida pelo sistema (' + a.pontos + ' pts)'}">${a.urg}</span>` : '';
+const stTag = a => { const s = a.atrasada ? 'Atrasada' : (a.status || 'Não iniciada');
+  return `<span class="st" style="background:${COR[s] || 'var(--ini)'}">${esc(s)}${a.atrasada ? ' · ' + a.diasAtraso + 'd' : ''}</span>` +
+    (a.bloqueada ? ` <span class="lock" title="Aguardando: ${esc(a.pendentes.join(', '))}">🔒 Aguardando ${esc(a.pendentes.join(', '))}</span>` : ''); };
+
+function filtrar(lista) {
+  const r = $('fResp').value, p = $('fProj').value, f = $('fFase').value, s = $('fStatus').value, u = $('fUrg').value;
+  return lista.filter(a => (!r || a.responsavel === r) && (!p || a.projeto === p) && (!f || a.fase === f) &&
+    (!u || a.urg === u) &&
+    (!s || (s === '__atr' ? a.atrasada : s === '__blq' ? a.bloqueada : a.status === s)));
+}
+
+// ---------- dados ----------
+async function carregar() {
+  if (DEMO) {
+    try { const s = localStorage.getItem('dashDemo2'); DB = s ? JSON.parse(s) : demoDados(); } catch { DB = demoDados(); }
+    render(); return;
+  }
+  $('modo').textContent = 'Carregando…';
+  try {
+    const r = await fetch(API_URL); const j = await r.json();
+    if (!j.ok) throw new Error(j.erro);
+    DB = Object.assign({Config:[], Projetos:[], Acoes:[], Responsaveis:[]}, j.data); render();
+  } catch (e) { toast('Erro ao carregar: ' + e.message); }
+  atualizarModo();
+}
+
+async function enviar(op, aba, extra) {
+  if (DEMO) {
+    const k = aba === 'Responsaveis' ? 'nome' : 'id';
+    if (op === 'salvar') {
+      const reg = extra.registro;
+      if (!reg[k]) { const pre = aba === 'Projetos' ? 'P' : 'A';
+        reg[k] = pre + (Math.max(0, ...DB[aba].map(x => +(String(x.id).match(/\d+$/) || [0])[0])) + 1); }
+      const i = DB[aba].findIndex(x => x[k] === reg[k]);
+      if (i >= 0) DB[aba][i] = reg; else DB[aba].push(reg);
+    } else DB[aba] = DB[aba].filter(x => x[k] !== extra.chave);
+    try { localStorage.setItem('dashDemo2', JSON.stringify(DB)); } catch {}
+    render(); return true;
+  }
+  try {
+    const r = await fetch(API_URL, {method:'POST', body: JSON.stringify({op, aba, senha, ...extra})});
+    const j = await r.json();
+    if (!j.ok) { toast(j.erro); if (/senha/i.test(j.erro)) sair(); return false; }
+    DB = Object.assign({Config:[], Projetos:[], Acoes:[], Responsaveis:[]}, j.data); render(); return true;
+  } catch (e) { toast('Erro ao salvar: ' + e.message); return false; }
+}
+
+// ---------- login ----------
+const podeEditar = () => DEMO || !!senha;
+function atualizarModo() {
+  $('modo').textContent = DEMO ? 'Modo demonstração' : (senha ? 'Editando' : 'Somente leitura');
+  $('btnLogin').classList.toggle('oculto', DEMO);
+  $('btnLogin').textContent = senha ? 'Sair' : 'Entrar para editar';
+  document.querySelectorAll('.edit').forEach(b => b.classList.toggle('oculto', !podeEditar()));
+  document.querySelectorAll('.mbox input:not([type=hidden]), .mbox select, .mbox textarea').forEach(el => el.disabled = !podeEditar());
+}
+function sair() { senha = ''; try { localStorage.removeItem('dashSenha'); } catch {} atualizarModo(); }
+$('btnLogin').onclick = async () => {
+  if (senha) return sair();
+  const s = prompt('Senha de edição:'); if (!s) return;
+  try {
+    const r = await fetch(API_URL, {method:'POST', body: JSON.stringify({op:'verificar', senha:s})});
+    const j = await r.json();
+    if (!j.ok) return toast('Senha incorreta');
+    senha = s; try { localStorage.setItem('dashSenha', s); } catch {}
+    atualizarModo(); toast('Modo edição ativado');
+  } catch (e) { toast('Erro: ' + e.message); }
+};
+
+// ---------- render ----------
+function opcoes(sel, itens, todos) {
+  const v = sel.value;
+  sel.innerHTML = (todos !== undefined ? `<option value="">${esc(todos)}</option>` : '') +
+    itens.map(i => Array.isArray(i) ? i : [i, i]).map(([val, txt]) => `<option value="${esc(val)}">${esc(txt)}</option>`).join('');
+  if ([...sel.options].some(o => o.value === v)) sel.value = v;
+}
+const ordena = arr => [...new Set(arr.filter(Boolean))].sort((a,b) => a.localeCompare(b,'pt-BR'));
+const nomesResp = () => ordena([...DB.Responsaveis.map(r => r.nome), ...DB.Acoes.map(a => a.responsavel)]);
+const nomesProj = () => ordena([...DB.Projetos.map(p => p.nome), ...DB.Acoes.map(a => a.projeto)]);
+
+function render() {
+  enriquecerTudo();
+  // marca
+  const emp = cfg('empresa'), tit = cfg('titulo') || 'Gestão de Projetos', logo = cfg('logo_url');
+  $('empresa').textContent = emp || tit; $('titulo').textContent = emp ? tit : '';
+  document.title = (emp ? emp + ' · ' : '') + tit;
+  if (logo && /^https?:\/\//.test(logo)) { $('logo').src = logo; $('logo').classList.remove('oculto'); } else $('logo').classList.add('oculto');
+  // listas
+  const R = nomesResp(), P = nomesProj();
+  opcoes($('fResp'), R, 'Todos'); opcoes($('fProj'), P, 'Todos'); opcoes($('fFase'), FASES, 'Todas');
+  opcoes($('fStatus'), [['__atr','Atrasadas'], ['__blq','Aguardando ação anterior'], ...STATUS], 'Todos');
+  opcoes($('fUrg'), URG, 'Todas');
+  opcoes($('a_responsavel'), R, 'Selecione…'); opcoes($('a_projeto'), P, 'Selecione…');
+  opcoes($('a_fase'), FASES, 'Selecione…'); opcoes($('a_status'), STATUS);
+  opcoes($('p_gerente'), R, '—'); opcoes($('p_status'), PROJ_ST);
+  opcoes($('gProj'), P);
+  if ($('fProj').value) $('gProj').value = $('fProj').value;
+
+  const F = filtrar(X);
+  renderPainel(F); renderTabela(F); renderGantt(); renderConcluidas(F); renderCartoes(); renderProjetos(); renderChips();
+  rotular();
+  atualizarModo();
+}
+
+function barra(v, cor) { return `<div class="bar"><div style="width:${Math.round(v*100)}%;background:${cor}"></div></div>`; }
+function blocoAgg(L) {
+  const val = L.filter(a => a.status !== 'Cancelada');
+  const c = val.filter(a => a.status === 'Concluída').length;
+  const av = val.length ? val.reduce((s, a) => s + a.av, 0) / val.length : 0;
+  const prev = val.reduce((s, a) => s + a.prev, 0), real = val.reduce((s, a) => s + a.real, 0);
+  return {t: val.length, c, ab: val.filter(a => a.aberta).length, at: val.filter(a => a.atrasada).length, av, prev, real};
+}
+
+function renderPainel(F) {
+  const g = blocoAgg(F);
+  const crit = F.filter(a => a.aberta && a.urg === 'Crítica').length;
+  const blq = F.filter(a => a.bloqueada).length, sem = F.filter(a => a.semContra).length;
+  const cards = [
+    ['az', Math.round(g.av*100) + '%', 'Executado', `${g.c} de ${g.t} ações concluídas`],
+    ['', g.ab, 'Em aberto', blq ? `${blq} aguardando ação anterior` : ''],
+    ['r', g.at, 'Atrasadas', sem ? `${sem} sem contramedida` : ''],
+    ['r', crit, 'Críticas', ''],
+  ];
+  $('cards').innerHTML = cards.map(([c,n,l,s]) => `<div class="card ${c}"><div class="n">${n}</div><div class="l">${l}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`).join('');
+
+  const L = F.filter(a => a.atrasada).sort((a,b) => urgRank(a.urg) - urgRank(b.urg) || b.diasAtraso - a.diasAtraso);
+  const vis = verTodas ? L : L.slice(0, 10);
+  $('btnVerTodas').classList.toggle('oculto', L.length <= 10);
+  $('btnVerTodas').textContent = verTodas ? 'Ver só as 10 primeiras' : `Ver todas (${L.length})`;
+  $('criticas').innerHTML = vis.length ? `<table><tr><th>Ação</th><th>Urgência</th><th>Responsável</th><th>Projeto</th><th>Prazo</th><th class="num">Atraso</th><th class="num">Trava</th><th>Contramedida</th></tr>` +
+    vis.map(a => `<tr class="click atr" data-acao="${esc(a.id)}"><td>${esc(a.acao)}${a.bloqueada ? '<br><span class="lock">🔒 aguardando ' + esc(a.pendentes.join(', ')) + '</span>' : ''}</td><td>${urgTag(a)}</td>
+      <td>${esc(a.responsavel)}</td><td>${esc(a.projeto)}<br><span class="small">${esc(a.fase)}</span></td>
+      <td>${fd(a.vigente)}${a.replanejada ? '<br><span class="small">replanejada</span>' : ''}</td><td class="num alerta">${a.diasAtraso}d</td>
+      <td class="num">${a.trava ? a.trava + ' ações' : '—'}</td><td>${a.semContra ? '<span class="alerta">⚠ Sem contramedida</span>' : esc(a.contramedida)}</td></tr>`).join('') + '</table>'
+    : '<div class="vazio">Nenhuma ação atrasada. 👏</div>';
+
+  const grupo = (chave) => { const m = {}; F.forEach(a => (m[a[chave] || '(sem ' + chave + ')'] ||= []).push(a)); return Object.entries(m).map(([k, L]) => [k, blocoAgg(L)]).filter(([, v]) => v.t); };
+  const linhas = (lista, attr) => lista.length ? lista.sort((a,b) => b[1].c/b[1].t - a[1].c/a[1].t).map(([n, v]) => `
+    <div class="br" data-${attr}="${esc(n)}" title="Filtrar"><div class="lab">${esc(n)}</div>
+      <div><div class="lin"><span>Concluídas</span>${barra(v.c/v.t, 'var(--ok)')}<b>${pct(v.c, v.t)}%</b></div>
+      <div class="lin"><span>Avanço físico</span>${barra(v.av, 'var(--pri)')}<b>${Math.round(v.av*100)}%</b></div>
+      ${v.prev ? `<div class="lin"><span>Financeiro</span>${barra(Math.min(v.real/v.prev,1), 'var(--rep)')}<b>${pct(v.real, v.prev)}%</b></div>` : ''}</div>
+      <div class="det">${v.c}/${v.t} concluídas · ${v.ab} em aberto · <span class="${v.at ? 'alerta' : ''}">${v.at} atrasadas</span>${v.prev ? ' · ' + brl(v.real) + ' de ' + brl(v.prev) : ''}</div></div>`).join('')
+    : '<div class="vazio">Sem ações.</div>';
+  const rs = grupo('responsavel').sort((a,b) => b[1].c/b[1].t - a[1].c/a[1].t);
+  $('porResp').innerHTML = rs.length ? rs.map(([n, v]) => `<div class="rs" data-toggle>
+    <div class="lin"><b>${esc(n)}</b>${barra(v.c/v.t, '')}<b>${pct(v.c, v.t)}%</b></div>
+    <div class="det">${v.c} de ${v.t} ações concluídas · ${v.ab} em aberto · <span class="${v.at ? 'alerta' : ''}">${v.at} atrasada(s)</span><br>
+    Avanço físico: <b>${Math.round(v.av*100)}%</b>${v.prev ? ` · Financeiro: <b>${pct(v.real, v.prev)}%</b> (${brl(v.real)} de ${brl(v.prev)})` : ''}<br>
+    <button class="link" data-resp="${esc(n)}">Ver ações de ${esc(n)} →</button></div></div>`).join('') : '<div class="vazio">Sem ações.</div>';
+
+  const prox = F.filter(a => a.aberta && a.ate !== null && a.ate >= 0 && a.ate <= 7).sort((a,b) => a.ate - b.ate);
+  $('proximas').innerHTML = prox.length ? `<table><tr><th>Ação</th><th>Responsável</th><th class="num">Vence</th></tr>` +
+    prox.map(a => `<tr class="click" data-acao="${esc(a.id)}"><td>${urgTag(a)} ${esc(a.acao)}<br><span class="small">${esc(a.projeto)}</span></td><td>${esc(a.responsavel)}</td>
+      <td class="num">${a.ate === 0 ? 'hoje' : 'em ' + a.ate + 'd'}<br><span class="small">${fd(a.vigente)}</span></td></tr>`).join('') + '</table>'
+    : '<div class="vazio">Nada vence nos próximos 7 dias.</div>';
+}
+
+function renderTabela(F) {
+  const q = $('busca').value.trim().toLowerCase();
+  const L = F.filter(a => a.aberta && (!q || (a.acao + ' ' + a.contramedida).toLowerCase().includes(q)))
+    .sort((a,b) => urgRank(a.urg) - urgRank(b.urg) || b.diasAtraso - a.diasAtraso || String(a.vigente).localeCompare(String(b.vigente)));
+  $('tabAcoes').innerHTML = L.length ? `<table><tr><th>Ação</th><th>Urgência</th><th>Responsável</th><th>Projeto</th><th>Prazo</th><th>Status</th></tr>` +
+    L.map(a => `<tr class="click ${a.atrasada ? 'atr' : ''}" data-acao="${esc(a.id)}"><td>${esc(a.acao)}<br><span class="small">${esc(a.id)} · ${esc(a.fase || 'sem fase')}</span></td>
+      <td>${urgTag(a)}</td><td>${esc(a.responsavel)}</td><td>${esc(a.projeto)}</td>
+      <td>${fd(a.vigente)}${a.replanejada ? '<br><span class="small">replanejada</span>' : ''}</td><td>${stTag(a)}</td></tr>`).join('') + '</table>'
+    : '<div class="vazio">Nenhuma ação em aberto com esses filtros.</div>';
+}
+
+function renderGantt() {
+  const pid = $('gProj').value, comConc = $('gConc').checked;
+  const r = $('fResp').value, f = $('fFase').value;
+  const A = X.filter(a => a.projeto === pid && a.status !== 'Cancelada' && (comConc || a.aberta) &&
+    (!r || a.responsavel === r) && (!f || a.fase === f) && pd(a.inicio) && pd(a.vigente));
+  if (!pid || !A.length) { $('gantt').innerHTML = '<div class="vazio">Sem ações com datas para este projeto' + (comConc ? '' : ' (marque "mostrar concluídas" para ver o histórico)') + '.</div>'; return; }
+  let ini = new Date(Math.min(...A.map(a => pd(a.inicio)), HOJE));
+  let fim = new Date(Math.max(...A.map(a => Math.max(pd(a.vigente), pd(a.prazo) || 0)), HOJE));
+  ini = new Date(ini.getFullYear(), ini.getMonth(), 1); fim = new Date(fim.getFullYear(), fim.getMonth() + 1, 0);
+  const tot = dias(ini, fim) + 1, x = d => (dias(ini, d) / tot * 100).toFixed(3) + '%';
+  let meses = '';
+  for (let m = new Date(ini); m <= fim; m = new Date(m.getFullYear(), m.getMonth() + 1, 1))
+    meses += `<div class="gm" style="left:${x(m)}">${m.toLocaleDateString('pt-BR', {month:'short', year:'2-digit'})}</div>`;
+  const grade = meses.replace(/>[^<]*</g, '><'), hoje = `<div class="ghoje" style="left:${x(HOJE)}"></div>`;
+  let html = `<div class="gantt"><div class="gh"><div class="gl"><b>Ação</b></div><div class="gt">${meses}${hoje}</div></div>`;
+  [...FASES, ''].forEach(fase => {
+    const L = A.filter(a => fase ? a.fase === fase : !FASES.includes(a.fase)).sort((a,b) => pd(a.inicio) - pd(b.inicio));
+    if (!L.length) return;
+    html += `<div class="gf"><div class="gl">${esc(fase || 'Sem fase')}</div><div class="gt">${grade}${hoje}</div></div>`;
+    html += L.map(a => {
+      const di = pd(a.inicio), dv = pd(a.vigente), dp = pd(a.prazo);
+      const larg = Math.max(dias(di, dv) + 1, 1) / tot * 100;
+      const cor = a.atrasada ? COR.Atrasada : (COR[a.status] || COR['Não iniciada']);
+      const orig = a.replanejada && dp ? `<div class="go" style="left:${x(dp)}" title="Prazo original: ${fd(a.prazo)}"></div>` : '';
+      return `<div class="gr"><div class="gl">${a.urg ? `<span class="dot" style="background:${URG_COR[a.urg]}" title="Urgência ${a.urg}"></span>` : ''}${a.bloqueada ? '🔒 ' : ''}${esc(a.acao)}
+        <span class="small">${esc(a.responsavel)} · ${Math.round(a.av*100)}%${a.atrasada ? ' · <span class="alerta">' + a.diasAtraso + 'd atraso</span>' : ''}</span></div>
+        <div class="gt">${grade}${hoje}${orig}<div class="gb" data-acao="${esc(a.id)}" style="left:${x(di)};width:${larg.toFixed(3)}%;background:${cor}"
+        title="${esc(a.acao)} — ${fd(a.inicio)} a ${fd(a.vigente)} — ${Math.round(a.av*100)}%"><i style="width:${Math.round(a.av*100)}%"></i></div></div></div>`;
+    }).join('');
+  });
+  $('gantt').innerHTML = html + '</div>';
+  requestAnimationFrame(() => { const box = $('gantt'), hj = $('gantt').querySelector('.ghoje');
+    if (hj && box.scrollWidth > box.clientWidth) box.scrollLeft = Math.max(0, hj.getBoundingClientRect().left - box.getBoundingClientRect().left - box.clientWidth / 2); });
+}
+
+function renderConcluidas(F) {
+  const C = F.filter(a => a.status === 'Concluída').sort((a,b) => String(b.concluida_em).localeCompare(String(a.concluida_em)));
+  const comData = C.filter(a => pd(a.concluida_em) && pd(a.vigente));
+  const noPrazo = comData.filter(a => pd(a.concluida_em) <= pd(a.prazo)).length;
+  const noVig = comData.filter(a => pd(a.concluida_em) <= pd(a.vigente)).length;
+  $('cardsConc').innerHTML = [['g', C.length, 'Ações concluídas', ''], ['g', pct(noPrazo, comData.length) + '%', 'Entregues no prazo original', `${noPrazo} de ${comData.length}`],
+    ['b', pct(noVig, comData.length) + '%', 'Entregues no prazo vigente', 'considerando replanejamentos']]
+    .map(([c,n,l,s]) => `<div class="card ${c}"><div class="n">${n}</div><div class="l">${l}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`).join('');
+  $('tabConc').innerHTML = C.length ? `<table><tr><th>Ação</th><th>Responsável</th><th>Projeto</th><th>Prazo</th><th>Concluída em</th><th>Resultado</th></tr>` +
+    C.map(a => { const dc = pd(a.concluida_em), dv = pd(a.vigente); const atr = dc && dv ? dias(dv, dc) : null;
+      return `<tr class="click" data-acao="${esc(a.id)}"><td>${esc(a.acao)}<br><span class="small">${esc(a.fase)}</span></td><td>${esc(a.responsavel)}</td><td>${esc(a.projeto)}</td>
+      <td>${fd(a.vigente)}</td><td>${fd(a.concluida_em)}</td><td>${atr === null ? '<span class="small">sem data</span>' : atr > 0 ? `<span class="alerta">Com atraso de ${atr}d</span>` : '<span style="color:var(--ok)">No prazo</span>'}</td></tr>`; }).join('') + '</table>'
+    : '<div class="vazio">Nenhuma ação concluída com esses filtros.</div>';
+  const K = F.filter(a => a.status === 'Cancelada');
+  $('tabCanc').innerHTML = K.length ? `<table><tr><th>Ação</th><th>Responsável</th><th>Projeto</th><th>Prazo</th></tr>` +
+    K.map(a => `<tr class="click" data-acao="${esc(a.id)}"><td>${esc(a.acao)}</td><td>${esc(a.responsavel)}</td><td>${esc(a.projeto)}</td><td>${fd(a.vigente)}</td></tr>`).join('') + '</table>'
+    : '<div class="vazio">Nenhuma ação cancelada.</div>';
+}
+
+function rotular() { // rótulos das colunas para o modo cartão no celular
+  document.querySelectorAll('.box table').forEach(t => {
+    const ths = [...t.querySelectorAll('tr:first-child th')].map(th => th.textContent);
+    t.querySelectorAll('tr').forEach(tr => [...tr.children].forEach((td, i) => { if (td.tagName === 'TD' && !td.dataset.l) { td.dataset.l = ths[i] || ''; td.innerHTML = '<span class="v">' + td.innerHTML + '</span>'; } }));
+  });
+}
+function renderCartoes() {
+  const ab = X.filter(a => a.aberta);
+  $('resumo').innerHTML = `<b>${DB.Projetos.length}</b> projetos · <b>${ab.length}</b> ações em aberto · <b style="color:var(--atr)">${X.filter(a => a.atrasada).length}</b> atrasadas · <b style="color:var(--atr)">${ab.filter(a => a.urg === 'Crítica').length}</b> críticas`;
+  const L = [...DB.Projetos].sort((a,b) => String(a.nome).localeCompare(String(b.nome),'pt-BR'));
+  const icone = {'Em andamento':'🟢','Planejado':'🔵','Concluído':'✅','Suspenso':'⏸'};
+  $('pcards').innerHTML = L.length ? L.map(p => {
+    const A = X.filter(a => a.projeto === p.nome), v = blocoAgg(A);
+    const prox = A.filter(a => a.aberta && pd(a.vigente)).sort((a,b) => pd(a.vigente) - pd(b.vigente))[0];
+    return `<div class="pc" data-proj="${esc(p.nome)}"><div class="top"><h3>${esc(p.nome)}</h3><span class="pst">${icone[p.status] || '•'} ${esc(p.status)}</span></div>
+      <div class="big">${Math.round(v.av*100)}% <span>executado</span></div>${barra(v.av, '')}
+      <div class="ln">${v.c} de ${v.t} ações concluídas${v.at ? ` · <span class="alerta">⚠ ${v.at} atrasada${v.at > 1 ? 's' : ''}</span>` : ''}</div>
+      ${prox ? `<div class="nx">Próxima entrega: <b>${esc(prox.acao)}</b> · ${fd(prox.vigente)}</div>` : ''}</div>`;
+  }).join('') : '<div class="vazio">Nenhum projeto cadastrado. Use "Gerenciar projetos".</div>';
+}
+
+function renderProjetos() {
+  const L = [...DB.Projetos].sort((a,b) => String(a.nome).localeCompare(String(b.nome),'pt-BR'));
+  $('tabProj').innerHTML = L.length ? `<table><tr><th>Projeto</th><th>Gerente</th><th>Período</th><th>Status</th><th class="num">Ações</th><th class="num">Atrasadas</th><th class="num">Concluídas</th><th class="num">Avanço físico</th><th class="num">Financeiro</th></tr>` +
+    L.map(p => { const v = blocoAgg(X.filter(a => a.projeto === p.nome));
+      return `<tr class="click" data-proj-edit="${esc(p.id)}"><td>${esc(p.nome)}</td><td>${esc(p.gerente)}</td><td>${fd(p.inicio)} – ${fd(p.fim)}</td><td>${esc(p.status)}</td>
+        <td class="num">${v.t}</td><td class="num ${v.at ? 'alerta' : ''}">${v.at}</td><td class="num">${pct(v.c, v.t)}%</td><td class="num">${Math.round(v.av*100)}%</td>
+        <td class="num">${v.prev ? brl(v.real) + ' / ' + brl(v.prev) : '—'}</td></tr>`; }).join('') + '</table>'
+    : '<div class="vazio">Nenhum projeto cadastrado.</div>';
+}
+
+// ---------- modal ação ----------
+function descendentes(id) { // ações que dependem (direta/indiretamente) de id
+  const s = new Set(), fila = [id];
+  while (fila.length) { const c = fila.shift(); X.forEach(b => { if (b.deps.includes(c) && !s.has(b.id)) { s.add(b.id); fila.push(b.id); } }); }
+  return s;
+}
+function montarDeps(id, proj, marcados) {
+  const proibidos = id ? descendentes(id) : new Set();
+  const cand = X.filter(b => b.projeto === proj && b.id !== id && !proibidos.has(b.id) && b.status !== 'Cancelada')
+    .sort((a,b) => FASES.indexOf(a.fase) - FASES.indexOf(b.fase) || String(a.inicio).localeCompare(String(b.inicio)));
+  $('a_deps').innerHTML = !proj ? '<span class="small">Escolha o projeto primeiro.</span>' : cand.length ?
+    cand.map(b => `<label><input type="checkbox" value="${esc(b.id)}" ${marcados.includes(b.id) ? 'checked' : ''}> ${esc(b.id)} — ${esc(b.acao)} <span class="small">(${esc(b.fase || 's/ fase')} · ${esc(b.status)})</span></label>`).join('')
+    : '<span class="small">Nenhuma outra ação neste projeto.</span>';
+  const a = X.find(b => b.id === id);
+  $('a_libera').textContent = a && a.libera.length ? 'Esta ação libera: ' + a.libera.map(l => l + ' — ' + (X.find(b => b.id === l) || {}).acao).join('; ') : '';
+}
+function abrirAcao(id) {
+  const a = X.find(x => x.id === id) || {status:'Não iniciada', projeto: $('fProj').value, responsavel: $('fResp').value, fase: $('fFase').value, inicio: iso(HOJE), deps: [], av: 0};
+  ['id','acao','responsavel','projeto','fase','status','inicio','prazo','novo_prazo','concluida_em','contramedida','orcamento_previsto','orcamento_realizado']
+    .forEach(c => $('a_' + c).value = a[c] || '');
+  $('a_avanco').value = id ? Math.round((a.av || 0) * 100) : '';
+  opcoes($('a_urgencia'), URG, a.urgSug ? `Automática (sugere: ${a.urgSug})` : 'Automática');
+  $('a_urgencia').value = URG.includes(a.urgencia) ? a.urgencia : '';
+  montarDeps(a.id || '', a.projeto, a.deps || []);
+  $('mAcaoTit').textContent = id ? `Ação ${id}` : 'Nova ação';
+  $('btnExcluirAcao').style.display = id ? '' : 'none';
+  $('btnReabrir').style.display = id && !abertos(a) ? '' : 'none';
+  $('mAcao').classList.add('on'); atualizarModo();
+}
+$('a_projeto').onchange = () => montarDeps($('a_id').value, $('a_projeto').value, []);
+$('a_status').onchange = () => {
+  if ($('a_status').value === 'Concluída') { if (!$('a_concluida_em').value) $('a_concluida_em').value = iso(HOJE); $('a_avanco').value = 100; }
+};
+function lerAcao() {
+  const r = {};
+  ['id','acao','responsavel','projeto','fase','status','inicio','prazo','novo_prazo','concluida_em','contramedida','orcamento_previsto','orcamento_realizado','urgencia']
+    .forEach(c => r[c] = $('a_' + c).value.trim());
+  const av = $('a_avanco').value;
+  r.avanco_fisico = av === '' ? '' : String(Math.max(0, Math.min(100, num(av))) / 100);
+  r.depende_de = [...$('a_deps').querySelectorAll('input:checked')].map(i => i.value).join(', ');
+  if (r.status !== 'Concluída') r.concluida_em = '';
+  return r;
+}
+$('btnSalvarAcao').onclick = async () => {
+  const r = lerAcao();
+  if (!r.acao) return toast('Preencha a ação');
+  if (!r.responsavel) return toast('Escolha o responsável');
+  if (!r.projeto) return toast('Escolha o projeto');
+  if (!r.fase) return toast('Escolha a fase');
+  if (!r.prazo) return toast('Preencha o prazo final');
+  if (r.inicio && r.prazo < r.inicio) return toast('O prazo final é anterior ao início');
+  if (r.novo_prazo && r.inicio && r.novo_prazo < r.inicio) return toast('O novo prazo é anterior ao início');
+  if (await enviar('salvar', 'Acoes', {registro: r})) { fechar(); toast('Ação salva'); }
+};
+$('btnReabrir').onclick = async () => {
+  const r = lerAcao(); r.status = 'Em andamento'; r.concluida_em = '';
+  if (await enviar('salvar', 'Acoes', {registro: r})) { fechar(); toast('Ação reaberta'); }
+};
+$('btnExcluirAcao').onclick = async () => {
+  const id = $('a_id').value, dep = X.filter(b => b.deps.includes(id));
+  if (!confirm(`Excluir a ação ${id}? Não dá para desfazer.` + (dep.length ? `\n\nAtenção: ${dep.map(d => d.id).join(', ')} depende(m) dela e perderá(ão) esse vínculo.` : ''))) return;
+  if (await enviar('excluir', 'Acoes', {chave: id})) { fechar(); toast('Ação excluída'); }
+};
+
+// ---------- modal projeto ----------
+function abrirProj(id) {
+  const p = DB.Projetos.find(x => x.id === id) || {status:'Em andamento'};
+  ['id','nome','gerente','inicio','fim','status'].forEach(c => $('p_' + c).value = p[c] || '');
+  $('p_nome').dataset.antigo = p.nome || '';
+  $('btnExcluirProj').style.display = id ? '' : 'none';
+  $('mProj').classList.add('on'); atualizarModo();
+}
+$('btnSalvarProj').onclick = async () => {
+  const r = {}; ['id','nome','gerente','inicio','fim','status'].forEach(c => r[c] = $('p_' + c).value.trim());
+  if (!r.nome) return toast('Preencha o nome');
+  const antigo = $('p_nome').dataset.antigo;
+  if (antigo && antigo !== r.nome && X.some(a => a.projeto === antigo))
+    if (!confirm(`As ações ligadas a "${antigo}" continuarão com o nome antigo na planilha. Renomeie também na aba Acoes. Continuar?`)) return;
+  if (DB.Projetos.some(p => p.nome === r.nome && p.id !== r.id)) return toast('Já existe um projeto com esse nome');
+  if (await enviar('salvar', 'Projetos', {registro: r})) { fechar(); toast('Projeto salvo'); }
+};
+$('btnExcluirProj').onclick = async () => {
+  if (X.some(a => a.projeto === $('p_nome').value)) return toast('Exclua ou mova as ações deste projeto antes');
+  if (!confirm('Excluir este projeto?')) return;
+  if (await enviar('excluir', 'Projetos', {chave: $('p_id').value})) { fechar(); toast('Projeto excluído'); }
+};
+
+const fechar = () => document.querySelectorAll('.modal').forEach(m => m.classList.remove('on'));
+
+// ---------- eventos ----------
+document.addEventListener('click', e => {
+  const lp = e.target.closest('[data-limpa]'); if (lp) { $(lp.dataset.limpa).value = ''; return render(); }
+  const t = e.target.closest('[data-acao],[data-resp],[data-proj],[data-proj-edit],[data-fechar],[data-toggle]');
+  if (!t) { if (e.target.classList.contains('modal')) fechar(); return; }
+  if (t.dataset.fechar !== undefined) return fechar();
+  if (t.dataset.acao) return abrirAcao(t.dataset.acao);
+  if (t.dataset.resp) { $('fResp').value = t.dataset.resp; render(); return irPara('acoes'); }
+  if (t.dataset.toggle !== undefined) return t.classList.toggle('open');
+  if (t.dataset.proj) { $('fProj').value = t.dataset.proj; render(); return irPara('painel'); }
+  if (t.dataset.projEdit) return abrirProj(t.dataset.projEdit);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+['fResp','fProj','fFase','fStatus','fUrg'].forEach(id => $(id).onchange = render);
+$('gProj').onchange = renderGantt; $('gConc').onchange = renderGantt;
+$('busca').oninput = () => { renderTabela(filtrar(X)); rotular(); };
+$('btnLimpar').onclick = () => { ['fResp','fProj','fFase','fStatus','fUrg'].forEach(id => $(id).value = ''); $('busca').value = ''; render(); };
+$('btnVerTodas').onclick = () => { verTodas = !verTodas; renderPainel(filtrar(X)); rotular(); };
+$('btnNovaAcao').onclick = () => abrirAcao('');
+$('btnNovoProj').onclick = () => abrirProj('');
+$('btnAtualizar').onclick = carregar;
+function irPara(t) {
+  document.querySelectorAll('#abas button').forEach(x => x.classList.toggle('on', x.dataset.t === t));
+  ['projetos','painel','acoes','gantt','concluidas'].forEach(s => $('t-' + s).classList.toggle('oculto', s !== t));
+  window.scrollTo(0, 0);
+}
+$('abas').onclick = e => { const b = e.target.closest('button'); if (b) irPara(b.dataset.t); };
+$('btnFiltrar').onclick = () => $('filtros').classList.toggle('oculto');
+$('btnGerenciar').onclick = () => { $('gerProj').classList.toggle('oculto'); };
+function renderChips() {
+  const F = [['fResp',''],['fProj',''],['fFase',''],['fStatus',''],['fUrg','Urgência: ']];
+  $('chips').innerHTML = F.filter(([id]) => $(id).value).map(([id, pre]) =>
+    `<button class="chip" data-limpa="${id}">${esc(pre + $(id).selectedOptions[0].text)} ✕</button>`).join('');
+}
+
+// ---------- demonstração ----------
+function demoDados() {
+  const d = n => { const x = new Date(HOJE); x.setDate(x.getDate() + n); return iso(x); };
+  const BG = 'Loteamento Barra Grande', CI = 'Cursos de Investimento Inteligente', LV = 'Loteamento Viçosa';
+  const A = (id, acao, resp, proj, fase, i, p, st, o = {}) => ({id, acao, responsavel: resp, projeto: proj, fase, inicio: d(i), prazo: d(p),
+    contramedida: o.c || '', novo_prazo: o.np !== undefined ? d(o.np) : '', status: st, avanco_fisico: String(o.av ?? (st === 'Concluída' ? 1 : 0)),
+    orcamento_previsto: String(o.op || ''), orcamento_realizado: String(o.or || ''), urgencia: o.u || '', depende_de: o.dep || '',
+    concluida_em: st === 'Concluída' ? d(o.ce ?? p) : ''});
+  return {
+    Config: [{chave:'empresa', valor:'Empresa Exemplo'}, {chave:'titulo', valor:'Gestão de Projetos'}, {chave:'logo_url', valor:''}],
+    Responsaveis: [{nome:'Ana', area:'Comercial'}, {nome:'Bruno', area:'Engenharia'}, {nome:'Carla', area:'Jurídico'}, {nome:'Diego', area:'Financeiro'}].map(r => ({email:'', ...r})),
+    Projetos: [
+      {id:'P1', nome:BG, gerente:'Bruno', inicio:d(-90), fim:d(270), status:'Em andamento'},
+      {id:'P2', nome:CI, gerente:'Ana', inicio:d(-30), fim:d(120), status:'Em andamento'},
+      {id:'P3', nome:LV, gerente:'Bruno', inicio:d(-20), fim:d(330), status:'Planejado'}],
+    Acoes: [
+      A('A1','Estudo de viabilidade','Diego',BG,'Planejamento',-90,-60,'Concluída',{op:20000,or:18000,ce:-62}),
+      A('A2','Projeto urbanístico','Bruno',BG,'Planejamento',-60,-25,'Concluída',{op:45000,or:47000,dep:'A1',ce:-20}),
+      A('A3','Licença ambiental','Carla',BG,'Planejamento',-25,-10,'Em andamento',{av:.7,op:15000,or:9000,dep:'A2',c:'Reunião com o órgão ambiental para destravar a análise',np:-3}),
+      A('A4','Registro do loteamento em cartório','Carla',BG,'Planejamento',-5,20,'Não iniciada',{dep:'A3',op:8000}),
+      A('A5','Terraplanagem','Bruno',BG,'Execução',25,85,'Não iniciada',{dep:'A3, A4',op:380000}),
+      A('A6','Lançamento comercial','Ana',BG,'Execução',30,60,'Não iniciada',{dep:'A4',op:60000}),
+      A('A7','Medição mensal da obra','Diego',BG,'Controle',30,120,'Não iniciada',{dep:'A5'}),
+      A('A8','Grade e conteúdo dos cursos','Ana',CI,'Planejamento',-30,-8,'Em andamento',{av:.6,op:12000,or:7000}),
+      A('A9','Plataforma de ensino on-line','Diego',CI,'Execução',-10,5,'Em andamento',{av:.4,op:9000,or:4500,dep:'A8'}),
+      A('A10','Gravação das aulas','Ana',CI,'Execução',5,40,'Não iniciada',{dep:'A8'}),
+      A('A11','Pesquisa de satisfação da 1ª turma','Ana',CI,'Controle',60,75,'Não iniciada',{dep:'A10'}),
+      A('A12','Aquisição do terreno','Diego',LV,'Planejamento',-20,-2,'Em andamento',{av:.8,op:900000,or:850000}),
+      A('A13','Levantamento topográfico','Bruno',LV,'Planejamento',-5,15,'Em andamento',{av:.2,op:18000,or:3000,dep:'A12'}),
+      A('A14','Campanha de pré-venda (cancelada)','Ana',LV,'Execução',-15,10,'Cancelada')]
+  };
+}
+
+try { senha = DEMO ? '' : (localStorage.getItem('dashSenha') || ''); } catch {}
+carregar();
+</script>
+</body>
+</html>
