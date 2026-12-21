@@ -147,10 +147,11 @@ tr.atr td{background:#fff5f4}
   .gh,.gr,.gf{grid-template-columns:140px 1fr}
   .gl{font-size:12px}
 }
-.secao{display:flex;align-items:center;gap:12px;margin:6px 0 12px;font-size:17px;font-weight:700;color:var(--azul)}
+.secao{margin-top:28px!important;display:flex;align-items:center;gap:12px;margin:6px 0 12px;font-size:17px;font-weight:700;color:var(--azul)}
+section > .secao:first-child{margin-top:4px!important}
 .secao i{flex:1;height:2px;background:linear-gradient(90deg,var(--ouro),transparent);border-radius:2px}
 .secao + .resumo{margin-top:-2px}
-.agenda{margin-bottom:30px;background:linear-gradient(160deg,#fff 0%,#eef2f8 100%);border-color:#d9e1ec}
+.agenda{margin-bottom:20px;background:linear-gradient(160deg,#fff 0%,#eef2f8 100%);border-color:#d9e1ec}
 .semana{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .semana.fds{grid-template-columns:repeat(7,1fr)}
 .dia{background:var(--bege3);border:1px solid var(--bd);border-radius:12px;padding:8px;min-height:90px}
@@ -199,6 +200,12 @@ tr.atr td{background:#fff5f4}
 
 <main>
   <section id="t-projetos">
+    <div class="secao"><span>📁 Projetos</span><i></i></div>
+    <p class="resumo" id="resumo"></p>
+    <div class="pcards" id="pcards"></div>
+    <p style="margin-top:18px"><button class="link" id="btnGerenciar">Gerenciar projetos ▾</button></p>
+    <div class="box oculto" id="gerProj"><h2>Cadastro de projetos <button class="pri edit" id="btnNovoProj">+ Novo projeto</button></h2><div id="tabProj"></div></div>
+
     <div class="secao"><span>📅 Agenda da semana</span><i></i></div>
     <div class="box agenda">
       <h2><span class="small" id="semTxt"></span>
@@ -206,11 +213,6 @@ tr.atr td{background:#fff5f4}
         <button class="pri edit" id="btnNovaReu">+ Reunião</button></span></h2>
       <div id="semana"></div>
     </div>
-    <div class="secao"><span>📁 Projetos</span><i></i></div>
-    <p class="resumo" id="resumo"></p>
-    <div class="pcards" id="pcards"></div>
-    <p style="margin-top:18px"><button class="link" id="btnGerenciar">Gerenciar projetos ▾</button></p>
-    <div class="box oculto" id="gerProj"><h2>Cadastro de projetos <button class="pri edit" id="btnNovoProj">+ Novo projeto</button></h2><div id="tabProj"></div></div>
   </section>
 
   <section id="t-painel" class="oculto">
