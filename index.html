@@ -441,11 +441,11 @@ function atualizarModo() {
 function sair() { if (!$('t-config').classList.contains('oculto')) irPara('projetos'); senha = ''; try { localStorage.removeItem('dashSenha'); } catch {} atualizarModo(); }
 $('btnLogin').onclick = async () => {
   if (senha) return sair();
-  const s = prompt('Senha de edição:'); if (!s) return;
+  let s = prompt('Senha de edição:'); if (!s) return; s = s.trim();
   try {
     const r = await fetch(API_URL, {method:'POST', body: JSON.stringify({op:'verificar', senha:s})});
     const j = await r.json();
-    if (!j.ok) return toast('Senha incorreta');
+    if (!j.ok) return toast(j.erro === 'Senha inválida' ? 'Senha incorreta (atenção a maiúsculas e espaços)' : 'Erro do script: ' + j.erro);
     senha = s; try { localStorage.setItem('dashSenha', s); } catch {}
     atualizarModo(); toast('Modo edição ativado');
   } catch (e) { toast('Erro: ' + e.message); }
