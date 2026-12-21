@@ -185,6 +185,12 @@ section > .secao:first-child{margin-top:4px!important}
 body.cheia header,body.cheia nav{display:none}
 body.cheia main{max-width:none;padding:28px 40px}
 body.cheia .li{font-size:17px}body.cheia .rtopo h2{font-size:32px}
+.rcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.rc{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;background:linear-gradient(150deg,#fff,var(--bege2));cursor:pointer;text-align:left;font:inherit;color:var(--tx)}
+.rc:hover{border-color:var(--azul3)}
+.rc.on{background:linear-gradient(120deg,var(--azul),var(--azul2));color:#fff;border-color:var(--azul)}
+.rc.on .small,.rc.on .alerta{color:#fff}
+.rc b{display:block;font-size:14px}.rc .small{display:block}.rc .n{font-size:24px;font-weight:700;line-height:1.2}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1d2330;color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:20}
 .oculto{display:none!important}
 </style>
@@ -258,6 +264,7 @@ body.cheia .li{font-size:17px}body.cheia .rtopo h2{font-size:32px}
   </section>
 
   <section id="t-acoes" class="oculto">
+    <div class="rcards" id="respCards"></div>
     <div class="fbar"><button id="btnFiltrar">⚲ Filtrar</button><span id="chips" class="hb"></span></div>
     <div class="filtros oculto" id="filtros">
       <label>Responsável<select id="fResp"></select></label>
@@ -570,7 +577,7 @@ function render() {
   if ($('fProj').value) $('gProj').value = $('fProj').value;
 
   const F = filtrar(X);
-  renderTabela(F); renderCartoes(); renderProjetos(); renderChips(); if (projAtual) renderProjeto(); renderReuniao();
+  renderRespCards(); renderTabela(F); renderCartoes(); renderProjetos(); renderChips(); if (projAtual) renderProjeto(); renderReuniao();
   renderResp();
   rotular();
   atualizarModo();
@@ -628,6 +635,15 @@ function renderPainel(F) {
     prox.map(a => `<tr class="click" data-acao="${esc(a.id)}"><td>${urgTag(a)} ${esc(a.acao)}<br><span class="small">${esc(a.projeto)}</span></td><td>${esc(a.responsavel)}</td>
       <td class="num">${a.ate === 0 ? 'hoje' : 'em ' + a.ate + 'd'}<br><span class="small">${fd(a.vigente)}</span></td></tr>`).join('') + '</table>'
     : '<div class="vazio">Nada vence nos próximos 7 dias.</div>';
+}
+
+function renderRespCards() {
+  const sel = $('fResp').value, ab = X.filter(a => a.aberta);
+  const R = nomesResp().map(n => { const L = ab.filter(a => a.responsavel === n); return [n, L.length, L.filter(a => a.atrasada).length]; })
+    .sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0],'pt-BR'));
+  const atrT = ab.filter(a => a.atrasada).length;
+  $('respCards').innerHTML = `<button class="rc ${sel ? '' : 'on'}" data-rc=""><b>Todos</b><span class="n">${ab.length}</span><span class="small"> em aberto${atrT ? ` · <span class="alerta">${atrT} atrasada(s)</span>` : ''}</span></button>` +
+    R.map(([n, t, at]) => `<button class="rc ${sel === n ? 'on' : ''}" data-rc="${esc(n)}"><b>${esc(n)}</b><span class="n">${t}</span><span class="small"> em aberto${at ? ` · <span class="alerta">${at} atrasada(s)</span>` : ''}</span></button>`).join('');
 }
 
 function renderTabela(F) {
@@ -976,6 +992,7 @@ const fechar = () => document.querySelectorAll('.modal').forEach(m => m.classLis
 
 // ---------- eventos ----------
 document.addEventListener('click', e => {
+  const rc = e.target.closest('[data-rc]'); if (rc) { $('fResp').value = $('fResp').value === rc.dataset.rc ? '' : rc.dataset.rc; return render(); }
   const lp = e.target.closest('[data-limpa]'); if (lp) { $(lp.dataset.limpa).value = ''; return render(); }
   const t = e.target.closest('[data-reu],[data-acao],[data-resp],[data-proj],[data-proj-edit],[data-resp-edit],[data-fechar],[data-toggle]');
   if (!t) { if (e.target.classList.contains('modal')) fechar(); return; }
