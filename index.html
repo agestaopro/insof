@@ -393,6 +393,7 @@ body.cheia .li{font-size:17px}body.cheia .rtopo h2{font-size:32px}
     <label>Projeto (opcional)<select id="re_projeto"></select></label>
     <label>Local ou link<input id="re_local" maxlength="300"></label>
     <label class="full">Participantes<input id="re_participantes" maxlength="300" placeholder="Ex.: Bruno, Carla, equipe da prefeitura"></label>
+    <label class="full" style="flex-direction:row;align-items:center;gap:8px;color:var(--tx);font-size:13px"><input type="checkbox" id="re_agenda" style="width:auto;min-width:auto"> Criar evento no Google Agenda e enviar convite aos participantes</label>
   </div>
   <div class="macoes">
     <button class="dan edit" id="btnExcluirReu">Excluir</button>
@@ -797,7 +798,7 @@ function renderAgenda() {
   $('semana').className = 'semana' + (fds ? ' fds' : '');
   $('semana').innerHTML = vis.map(d => { const L = doDia(d), hoje = iso(d) === iso(HOJE);
     return `<div class="dia ${hoje ? 'hoje' : ''} ${L.length ? '' : 'vazio-m'}"><h4>${DIAS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}${hoje ? ' · hoje' : ''}</h4>
-      ${L.map(x => `<div class="reu" data-reu="${esc(x.id)}"><b>${esc(x.hora || '--:--')}</b> ${esc(x.assunto)}${x.projeto ? `<span class="small">${esc(x.projeto)}</span>` : ''}${x.local ? `<span class="small">📍 ${esc(x.local)}</span>` : ''}</div>`).join('') || '<span class="small">—</span>'}</div>`; }).join('');
+      ${L.map(x => `<div class="reu" data-reu="${esc(x.id)}"><b>${esc(x.hora || '--:--')}</b> ${esc(x.assunto)}${x.agenda === 'Sim' ? ' <span title="Na agenda Google">📅</span>' : ''}${x.projeto ? `<span class="small">${esc(x.projeto)}</span>` : ''}${x.local ? `<span class="small">📍 ${esc(x.local)}</span>` : ''}</div>`).join('') || '<span class="small">—</span>'}</div>`; }).join('');
   if (!vis.some(d => doDia(d).length)) $('semana').innerHTML += '';
 }
 function proxReuniao(proj) {
@@ -808,6 +809,7 @@ function abrirReu(id) {
   const x = (DB.Reunioes || []).find(r => r.id === id) || {data: iso(HOJE), projeto: $('fProj').value};
   opcoes($('re_projeto'), nomesProj(), '—');
   ['id','assunto','data','hora','projeto','local','participantes'].forEach(k => $('re_' + k).value = x[k] || '');
+  $('re_agenda').checked = x.agenda === 'Sim';
   $('mReuTit').textContent = id ? 'Reunião' : 'Nova reunião';
   $('btnExcluirReu').style.display = id ? '' : 'none';
   $('mReu').classList.add('on'); atualizarModo();
@@ -818,6 +820,7 @@ $('semProx').onclick = () => { semOff++; renderAgenda(); };
 $('semHoje').onclick = () => { semOff = 0; renderAgenda(); };
 $('btnSalvarReu').onclick = async () => {
   const x = {}; ['id','assunto','data','hora','projeto','local','participantes'].forEach(k => x[k] = $('re_' + k).value.trim());
+  x.agenda = $('re_agenda').checked ? 'Sim' : '';
   if (!x.assunto) return toast('Preencha o assunto');
   if (!x.data) return toast('Preencha a data');
   if (await enviar('salvar', 'Reunioes', {registro: x})) { fechar(); toast('Reunião salva'); }
