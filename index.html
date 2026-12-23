@@ -228,6 +228,9 @@ button.pri{background:var(--azul2);border-color:var(--azul2)}
 .impl-pronto{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:linear-gradient(135deg,#eef7f1,#fff);border:1px solid #cfe9da;border-radius:26px;padding:22px;margin-top:6px}
 .impl-pronto b{font-size:18px;color:var(--ok)}
 @media (max-width:640px){.impl{grid-template-columns:40px 1fr}.impl button{grid-column:1/3}}
+.inv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 6px;background:var(--bege3);border-radius:16px;padding:10px 12px}
+.inv div{display:flex;flex-direction:column}.inv span{font-size:11px;color:var(--mut)}.inv b{font-size:15px;color:var(--azul)}.inv b.ret{color:var(--ok)}
+.barinv{height:8px;border-radius:99px;background:#eee6d8;overflow:hidden}.barinv i{display:block;height:100%;background:var(--ouro);border-radius:99px}
 </style>
 </head>
 <body>
@@ -236,7 +239,7 @@ button.pri{background:var(--azul2);border-color:var(--azul2)}
   <form class="lbox" id="formLogin">
     <img src="logo.png" alt="" style="height:70px;margin-bottom:10px" onerror="this.remove()">
     <h2>Acesso restrito</h2>
-    <p class="small">Digite a senha para ver os projetos.</p>
+    <p class="small">Digite a senha para ver os investimentos.</p>
     <input type="password" id="lSenha" autocomplete="current-password" autocapitalize="off" placeholder="Senha" aria-label="Senha">
     <button class="pri" type="submit">Entrar</button>
     <p class="alerta" id="lErro" aria-live="polite"></p>
@@ -253,7 +256,7 @@ button.pri{background:var(--azul2);border-color:var(--azul2)}
 </header>
 
 <nav id="abas">
-  <button data-t="projetos" class="on">Projetos</button>
+  <button data-t="projetos" class="on">Investimentos</button>
   <button data-t="reuniao">Reunião</button>
   <button data-t="acoes">Ações</button>
   <button data-t="implantacao" id="abaImpl" class="oculto">🚀 Implantação</button>
@@ -264,8 +267,8 @@ button.pri{background:var(--azul2);border-color:var(--azul2)}
     <div class="anos" id="anos"></div>
     <p class="resumo" id="resumo"></p>
     <div class="pcards" id="pcards"></div>
-    <p style="margin-top:14px"><button class="link" id="btnGerenciar">Gerenciar projetos ▾</button></p>
-    <div class="box oculto" id="gerProj"><h2>Cadastro de projetos <button class="pri edit" id="btnNovoProj">+ Novo projeto</button></h2><div id="tabProj"></div></div>
+    <p style="margin-top:14px"><button class="link" id="btnGerenciar">Gerenciar investimentos ▾</button></p>
+    <div class="box oculto" id="gerProj"><h2>Cadastro de investimentos <button class="pri edit" id="btnNovoProj">+ Novo investimento</button></h2><div id="tabProj"></div></div>
 
     <div class="secao"><span>📅 Agenda da semana</span><i></i></div>
     <div class="box agenda">
@@ -277,7 +280,7 @@ button.pri{background:var(--azul2);border-color:var(--azul2)}
   </section>
 
   <section id="t-projeto" class="oculto">
-    <p><button class="link" id="btnVoltar">← Todos os projetos</button></p>
+    <p><button class="link" id="btnVoltar">← Todos os investimentos</button></p>
     <div class="ptopo" id="pTopo"></div>
     <div class="tres">
       <div class="box"><h2 class="h-red">⚠ Precisa de atenção</h2><div id="pAtencao"></div></div>
@@ -315,7 +318,7 @@ button.pri{background:var(--azul2);border-color:var(--azul2)}
     <div class="fbar"><button id="btnFiltrar">⚲ Filtrar</button><span id="chips" class="hb"></span></div>
     <div class="filtros oculto" id="filtros">
       <label>Responsável<select id="fResp"></select></label>
-      <label>Projeto<select id="fProj"></select></label>
+      <label>Investimento<select id="fProj"></select></label>
       <label>Fase<select id="fFase"></select></label>
       <label>Status<select id="fStatus"></select></label>
       <label>Urgência<select id="fUrg"></select></label>
@@ -359,7 +362,7 @@ button.pri{background:var(--azul2);border-color:var(--azul2)}
   </section>
 
   <section id="t-implantacao" class="oculto">
-    <div class="impl-topo"><div><h2 style="margin:0;color:var(--azul)">Bem-vindo ao seu sistema de gestão de projetos</h2>
+    <div class="impl-topo"><div><h2 style="margin:0;color:var(--azul)">Bem-vindo ao seu sistema de gestão de investimentos</h2>
       <p class="small" style="margin:6px 0 0">Siga as etapas abaixo para deixar o painel com a cara da sua equipe. Tudo o que você cadastrar aqui já fica valendo.</p></div>
       <div class="impl-anel" id="implAnel"></div></div>
     <div id="implEtapas"></div>
@@ -403,7 +406,7 @@ button.pri{background:var(--azul2);border-color:var(--azul2)}
     <input type="hidden" id="a_id">
     <label class="full">Ação<input id="a_acao" maxlength="300"></label>
     <label>Responsável<select id="a_responsavel"></select></label>
-    <label>Projeto<select id="a_projeto"></select></label>
+    <label>Investimento<select id="a_projeto"></select></label>
     <label>Fase<select id="a_fase"></select></label>
     <label>Status<select id="a_status"></select></label>
     <label>Início<input type="date" id="a_inicio"></label>
@@ -434,7 +437,7 @@ button.pri{background:var(--azul2);border-color:var(--azul2)}
     <label class="full">Assunto<input id="re_assunto" maxlength="200"></label>
     <label>Data<input type="date" id="re_data"></label>
     <label>Hora<input type="time" id="re_hora"></label>
-    <label>Projeto (opcional)<select id="re_projeto"></select></label>
+    <label>Investimento (opcional)<select id="re_projeto"></select></label>
     <label>Local ou link<input id="re_local" maxlength="300"></label>
     <label class="full">Participantes<input id="re_participantes" maxlength="300" placeholder="Ex.: Bruno, Carla, equipe da prefeitura"></label>
     <label class="full" style="flex-direction:row;align-items:center;gap:8px;color:var(--tx);font-size:13px"><input type="checkbox" id="re_agenda" style="width:auto;min-width:auto"> Criar evento no Google Agenda e enviar convite aos participantes</label>
@@ -447,7 +450,7 @@ button.pri{background:var(--azul2);border-color:var(--azul2)}
 
 <!-- Modal projeto -->
 <div class="modal" id="mProj"><div class="mbox">
-  <h3>Projeto</h3>
+  <h3>Investimento</h3>
   <div class="form">
     <input type="hidden" id="p_id">
     <label class="full">Nome<input id="p_nome" maxlength="200"></label>
@@ -455,6 +458,9 @@ button.pri{background:var(--azul2);border-color:var(--azul2)}
     <label>Status<select id="p_status"></select></label>
     <label>Início<input type="date" id="p_inicio"></label>
     <label>Fim<input type="date" id="p_fim"></label>
+    <label>Valor previsto (R$)<input type="number" step="0.01" id="p_valor_previsto"></label>
+    <label>Valor já investido (R$)<input type="number" step="0.01" id="p_valor_investido"></label>
+    <label class="full">Valor esperado / retorno (R$)<input type="number" step="0.01" id="p_valor_esperado" placeholder="Ex.: valor de venda dos lotes"></label>
   </div>
   <div class="macoes">
     <button class="dan edit" id="btnExcluirProj">Excluir</button>
@@ -552,7 +558,7 @@ let nivel = '';
 function mostrarLogin(msg) { $('telaLogin').classList.remove('oculto'); $('lErro').textContent = msg || ''; $('lSenha').value = ''; setTimeout(() => $('lSenha').focus(), 50); }
 async function carregar() {
   if (DEMO) {
-    try { const s = localStorage.getItem('dashDemo3'); DB = Object.assign({Reunioes:[]}, s ? JSON.parse(s) : demoDados()); } catch { DB = demoDados(); }
+    try { const s = localStorage.getItem('dashDemo4'); DB = Object.assign({Reunioes:[]}, s ? JSON.parse(s) : demoDados()); } catch { DB = demoDados(); }
     render(); return;
   }
   if (!senha) return mostrarLogin();
@@ -589,7 +595,7 @@ async function enviar(op, aba, extra) {
       const i = DB[aba].findIndex(x => x[k] === reg[k]);
       if (i >= 0) DB[aba][i] = reg; else DB[aba].push(reg);
     } else DB[aba] = DB[aba].filter(x => x[k] !== extra.chave);
-    try { localStorage.setItem('dashDemo3', JSON.stringify(DB)); } catch {}
+    try { localStorage.setItem('dashDemo4', JSON.stringify(DB)); } catch {}
     render(); return true;
   }
   try {
@@ -675,7 +681,7 @@ function renderPainel(F) {
   const vis = verTodas ? L : L.slice(0, 10);
   $('btnVerTodas').classList.toggle('oculto', L.length <= 10);
   $('btnVerTodas').textContent = verTodas ? 'Ver só as 10 primeiras' : `Ver todas (${L.length})`;
-  $('criticas').innerHTML = vis.length ? `<table><tr><th>Ação</th><th>Urgência</th><th>Responsável</th><th>Projeto</th><th>Prazo</th><th class="num">Atraso</th><th class="num">Trava</th><th>Contramedida</th></tr>` +
+  $('criticas').innerHTML = vis.length ? `<table><tr><th>Ação</th><th>Urgência</th><th>Responsável</th><th>Investimento</th><th>Prazo</th><th class="num">Atraso</th><th class="num">Trava</th><th>Contramedida</th></tr>` +
     vis.map(a => `<tr class="click atr" data-acao="${esc(a.id)}"><td>${esc(a.acao)}${a.bloqueada ? '<br><span class="lock">🔒 aguardando ' + esc(a.pendentes.join(', ')) + '</span>' : ''}</td><td>${urgTag(a)}</td>
       <td>${esc(a.responsavel)}</td><td>${esc(a.projeto)}<br><span class="small">${esc(a.fase)}</span></td>
       <td>${fd(a.vigente)}${a.replanejada ? '<br><span class="small">replanejada</span>' : ''}</td><td class="num alerta">${a.diasAtraso}d</td>
@@ -718,7 +724,7 @@ function renderTabela(F) {
   const todas = $('aTodas').checked;
   const L = F.filter(a => (todas || a.aberta) && (!q || (a.acao + ' ' + a.contramedida).toLowerCase().includes(q)))
     .sort((a,b) => urgRank(a.urg) - urgRank(b.urg) || b.diasAtraso - a.diasAtraso || String(a.vigente).localeCompare(String(b.vigente)));
-  $('tabAcoes').innerHTML = L.length ? `<table><tr><th>Ação</th><th>Urgência</th><th>Responsável</th><th>Projeto</th><th>Prazo</th><th>Status</th></tr>` +
+  $('tabAcoes').innerHTML = L.length ? `<table><tr><th>Ação</th><th>Urgência</th><th>Responsável</th><th>Investimento</th><th>Prazo</th><th>Status</th></tr>` +
     L.map(a => `<tr class="click ${a.atrasada ? 'atr' : ''}" data-acao="${esc(a.id)}"><td>${esc(a.acao)}<br><span class="small">${esc(a.id)} · ${esc(a.fase || 'sem fase')}</span></td>
       <td>${urgTag(a)}</td><td>${esc(a.responsavel)}</td><td>${esc(a.projeto)}</td>
       <td>${fd(a.vigente)}${a.replanejada ? '<br><span class="small">replanejada</span>' : ''}</td><td>${stTag(a)}</td></tr>`).join('') + '</table>'
@@ -730,7 +736,7 @@ function renderGantt() {
   const r = '', f = '';
   const A = X.filter(a => a.projeto === pid && a.status !== 'Cancelada' && (comConc || a.aberta) &&
     (!r || a.responsavel === r) && (!f || a.fase === f) && pd(a.inicio) && pd(a.vigente));
-  if (!pid || !A.length) { $('gantt').innerHTML = '<div class="vazio">Sem ações com datas para este projeto' + (comConc ? '' : ' (marque "mostrar concluídas" para ver o histórico)') + '.</div>'; return; }
+  if (!pid || !A.length) { $('gantt').innerHTML = '<div class="vazio">Sem ações com datas para este investimento' + (comConc ? '' : ' (marque "mostrar concluídas" para ver o histórico)') + '.</div>'; return; }
   let ini = new Date(Math.min(...A.map(a => pd(a.inicio)), HOJE));
   let fim = new Date(Math.max(...A.map(a => Math.max(pd(a.vigente), pd(a.prazo) || 0)), HOJE));
   ini = new Date(ini.getFullYear(), ini.getMonth(), 1); fim = new Date(fim.getFullYear(), fim.getMonth() + 1, 0);
@@ -768,13 +774,13 @@ function renderConcluidas(F) {
   $('cardsConc').innerHTML = [['g', C.length, 'Ações concluídas', ''], ['g', pct(noPrazo, comData.length) + '%', 'Entregues no prazo original', `${noPrazo} de ${comData.length}`],
     ['b', pct(noVig, comData.length) + '%', 'Entregues no prazo vigente', 'considerando replanejamentos']]
     .map(([c,n,l,s]) => `<div class="card ${c}"><div class="n">${n}</div><div class="l">${l}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`).join('');
-  $('tabConc').innerHTML = C.length ? `<table><tr><th>Ação</th><th>Responsável</th><th>Projeto</th><th>Prazo</th><th>Concluída em</th><th>Resultado</th></tr>` +
+  $('tabConc').innerHTML = C.length ? `<table><tr><th>Ação</th><th>Responsável</th><th>Investimento</th><th>Prazo</th><th>Concluída em</th><th>Resultado</th></tr>` +
     C.map(a => { const dc = pd(a.concluida_em), dv = pd(a.vigente); const atr = dc && dv ? dias(dv, dc) : null;
       return `<tr class="click" data-acao="${esc(a.id)}"><td>${esc(a.acao)}<br><span class="small">${esc(a.fase)}</span></td><td>${esc(a.responsavel)}</td><td>${esc(a.projeto)}</td>
       <td>${fd(a.vigente)}</td><td>${fd(a.concluida_em)}</td><td>${atr === null ? '<span class="small">sem data</span>' : atr > 0 ? `<span class="alerta">Com atraso de ${atr}d</span>` : '<span style="color:var(--ok)">No prazo</span>'}</td></tr>`; }).join('') + '</table>'
     : '<div class="vazio">Nenhuma ação concluída com esses filtros.</div>';
   const K = F.filter(a => a.status === 'Cancelada');
-  $('tabCanc').innerHTML = K.length ? `<table><tr><th>Ação</th><th>Responsável</th><th>Projeto</th><th>Prazo</th></tr>` +
+  $('tabCanc').innerHTML = K.length ? `<table><tr><th>Ação</th><th>Responsável</th><th>Investimento</th><th>Prazo</th></tr>` +
     K.map(a => `<tr class="click" data-acao="${esc(a.id)}"><td>${esc(a.acao)}</td><td>${esc(a.responsavel)}</td><td>${esc(a.projeto)}</td><td>${fd(a.vigente)}</td></tr>`).join('') + '</table>'
     : '<div class="vazio">Nenhuma ação cancelada.</div>';
 }
@@ -898,7 +904,7 @@ function renderProjeto() {
   const di = pd(p.inicio), df = pd(p.fim);
   const tempo = di && df && df > di ? Math.max(0, Math.min(1, dias(di, HOJE) / dias(di, df))) : null;
   $('pTopo').innerHTML = `<h2><span class="sem ${s.cor}"></span>${esc(p.nome)} <span class="small">${esc(p.status || '')}${p.gerente ? ' · ' + esc(p.gerente) : ''}</span>
-      <span style="flex:1"></span><button class="edit" data-proj-edit="${esc(p.id || '')}">Editar projeto</button><button class="pri edit" id="btnAcaoProj">+ Nova ação</button></h2>
+      <span style="flex:1"></span><button class="edit" data-proj-edit="${esc(p.id || '')}">Editar investimento</button><button class="pri edit" id="btnAcaoProj">+ Nova ação</button></h2>
     <div class="lin2"><span>Executado</span>${barra(v.av, 'var(--azul)')}<b>${Math.round(v.av*100)}%</b></div>
     ${tempo !== null ? `<div class="lin2"><span>Prazo decorrido</span>${barra(tempo, 'var(--ouro)')}<b>${Math.round(tempo*100)}%</b></div>` : ''}
     <div class="small" style="margin-top:8px">${v.c} de ${v.t} ações concluídas${v.prev ? ` · financeiro ${brl(v.real)} de ${brl(v.prev)}` : ''}${di ? ` · ${fd(p.inicio)} a ${fd(p.fim)}` : ''}</div>`;
@@ -916,10 +922,10 @@ function renderProjeto() {
 function projetosReuniao() { return [...DB.Projetos].sort((a,b) => ordSem(a.nome) - ordSem(b.nome) || String(a.nome).localeCompare(String(b.nome),'pt-BR')); }
 function renderReuniao() {
   const L = projetosReuniao();
-  if (!L.length) { $('rConteudo').innerHTML = vazio('Nenhum projeto cadastrado.'); $('rPos').textContent = ''; return; }
+  if (!L.length) { $('rConteudo').innerHTML = vazio('Nenhum investimento cadastrado.'); $('rPos').textContent = ''; return; }
   rIdx = Math.max(0, Math.min(rIdx, L.length - 1));
   const p = L[rIdx], A = X.filter(a => a.projeto === p.nome), v = blocoAgg(A), s = semaforo(p.nome);
-  $('rPos').textContent = `Projeto ${rIdx + 1} de ${L.length}`;
+  $('rPos').textContent = `Investimento ${rIdx + 1} de ${L.length}`;
   const dec = A.filter(a => a.atrasada || (a.aberta && a.urg === 'Crítica')).sort((a,b) => urgRank(a.urg) - urgRank(b.urg) || b.diasAtraso - a.diasAtraso);
   const ven = A.filter(a => a.aberta && !a.atrasada && a.ate !== null && a.ate <= 7).sort((a,b) => a.ate - b.ate);
   const lim = new Date(HOJE); lim.setDate(lim.getDate() - 7);
@@ -955,26 +961,33 @@ function renderCartoes() {
   $('anos').querySelectorAll('button').forEach(b => b.onclick = () => { anoSel = b.dataset.ano; render(); });
   const concAno = X.filter(a => a.status === 'Concluída' && String(a.concluida_em || a.novo_prazo || a.prazo || '').startsWith(anoSel)).length;
   const prazoAno = X.filter(a => String(a.novo_prazo || a.prazo || '').startsWith(anoSel)).length;
-  $('resumo').innerHTML = `<b>${DB.Projetos.filter(noAno).length}</b> projetos em ${anoSel} · <b>${prazoAno}</b> ações com prazo no ano · <b>${concAno}</b> concluídas · <span class="sem vermelho"></span> <b>${cnt('vermelho')}</b> crítico(s) · <span class="sem amarelo"></span> <b>${cnt('amarelo')}</b> em atenção · <span class="sem verde"></span> <b>${cnt('verde')}</b> no ritmo`;
+  const PA = DB.Projetos.filter(noAno), tI = PA.reduce((s,p) => s + num(p.valor_investido), 0), tE = PA.reduce((s,p) => s + num(p.valor_esperado), 0);
+  $('resumo').innerHTML = `<b>${PA.length}</b> investimentos em ${anoSel}${tI || tE ? ` · <b>${brlc(tI)}</b> investidos · <b>${brlc(tE)}</b> de retorno esperado` : ''} · <b>${prazoAno}</b> ações com prazo no ano · <b>${concAno}</b> concluídas · <span class="sem vermelho"></span> <b>${cnt('vermelho')}</b> crítico(s) · <span class="sem amarelo"></span> <b>${cnt('amarelo')}</b> em atenção · <span class="sem verde"></span> <b>${cnt('verde')}</b> no ritmo`;
   const L = DB.Projetos.filter(noAno).sort((a,b) => ordSem(a.nome) - ordSem(b.nome) || String(a.nome).localeCompare(String(b.nome),'pt-BR'));
   $('pcards').innerHTML = L.length ? L.map(p => {
     const A = X.filter(a => a.projeto === p.nome), v = blocoAgg(A), s = semaforo(p.nome);
     return `<div class="pc" data-proj="${esc(p.nome)}" role="button" tabindex="0"><div class="top"><h3><span class="sem ${s.cor}" title="${s.txt}"></span> ${esc(p.nome)}</h3><span class="pst">${esc(p.status)}</span></div>
-      <div class="big">${Math.round(v.av*100)}% <span>executado</span></div>${barra(v.av, '')}
+      ${valoresInv(p)}
+      <div class="big" style="font-size:20px">${Math.round(v.av*100)}% <span>das ações executadas</span></div>${barra(v.av, '')}
       <div class="ln ${s.cor === 'vermelho' ? 'alerta' : ''}">${esc(s.frase)}</div></div>`;
-  }).join('') : '<div class="vazio">Nenhum projeto cadastrado. Use "Gerenciar projetos".</div>';
+  }).join('') : '<div class="vazio">Nenhum investimento cadastrado. Use "Gerenciar investimentos".</div>';
 }
 
+function brlc(v) { return v >= 1e6 ? 'R$ ' + (v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2}) + ' mi' : v >= 1e3 ? 'R$ ' + Math.round(v/1e3).toLocaleString('pt-BR') + ' mil' : 'R$ ' + Math.round(v).toLocaleString('pt-BR'); }
+function valoresInv(p) { const pv = num(p.valor_previsto), iv = num(p.valor_investido), ev = num(p.valor_esperado); if (!pv && !iv && !ev) return '';
+  const q = pv ? Math.min(1, iv / pv) : 0;
+  return `<div class="inv"><div><span>Investido</span><b>${brlc(iv)}</b></div><div><span>Previsto</span><b>${pv ? brlc(pv) : '—'}</b></div><div><span>Retorno esperado</span><b class="ret">${ev ? brlc(ev) : '—'}</b></div></div>
+    ${pv ? `<div class="barinv"><i style="width:${Math.round(q*100)}%"></i></div><div class="small" style="margin:2px 0 10px">${Math.round(q*100)}% do previsto já aplicado</div>` : ''}`; }
 let anoSel = String(Math.max(2026, new Date().getFullYear()));
 function noAno(p) { const i = String(p.inicio || '').slice(0,4) || '0000', f = String(p.fim || '').slice(0,4) || '9999'; return i <= anoSel && f >= anoSel; }
 function renderProjetos() {
   const L = [...DB.Projetos].sort((a,b) => String(a.nome).localeCompare(String(b.nome),'pt-BR'));
-  $('tabProj').innerHTML = L.length ? `<table><tr><th>Projeto</th><th>Gerente</th><th>Período</th><th>Status</th><th class="num">Ações</th><th class="num">Atrasadas</th><th class="num">Concluídas</th><th class="num">Avanço físico</th><th class="num">Financeiro</th></tr>` +
+  $('tabProj').innerHTML = L.length ? `<table><tr><th>Investimento</th><th>Gerente</th><th>Período</th><th>Status</th><th class="num">Ações</th><th class="num">Atrasadas</th><th class="num">Concluídas</th><th class="num">Avanço físico</th><th class="num">Financeiro</th></tr>` +
     L.map(p => { const v = blocoAgg(X.filter(a => a.projeto === p.nome));
       return `<tr class="click" data-proj-edit="${esc(p.id)}"><td>${esc(p.nome)}</td><td>${esc(p.gerente)}</td><td>${fd(p.inicio)} – ${fd(p.fim)}</td><td>${esc(p.status)}</td>
         <td class="num">${v.t}</td><td class="num ${v.at ? 'alerta' : ''}">${v.at}</td><td class="num">${pct(v.c, v.t)}%</td><td class="num">${Math.round(v.av*100)}%</td>
         <td class="num">${v.prev ? brl(v.real) + ' / ' + brl(v.prev) : '—'}</td></tr>`; }).join('') + '</table>'
-    : '<div class="vazio">Nenhum projeto cadastrado.</div>';
+    : '<div class="vazio">Nenhum investimento cadastrado.</div>';
 }
 
 // ---------- modal ação ----------
@@ -987,9 +1000,9 @@ function montarDeps(id, proj, marcados) {
   const proibidos = id ? descendentes(id) : new Set();
   const cand = X.filter(b => b.projeto === proj && b.id !== id && !proibidos.has(b.id) && b.status !== 'Cancelada')
     .sort((a,b) => FASES.indexOf(a.fase) - FASES.indexOf(b.fase) || String(a.inicio).localeCompare(String(b.inicio)));
-  $('a_deps').innerHTML = !proj ? '<span class="small">Escolha o projeto primeiro.</span>' : cand.length ?
+  $('a_deps').innerHTML = !proj ? '<span class="small">Escolha o investimento primeiro.</span>' : cand.length ?
     cand.map(b => `<label><input type="checkbox" value="${esc(b.id)}" ${marcados.includes(b.id) ? 'checked' : ''}> ${esc(b.id)} — ${esc(b.acao)} <span class="small">(${esc(b.fase || 's/ fase')} · ${esc(b.status)})</span></label>`).join('')
-    : '<span class="small">Nenhuma outra ação neste projeto.</span>';
+    : '<span class="small">Nenhuma outra ação neste investimento.</span>';
   const a = X.find(b => b.id === id);
   $('a_libera').textContent = a && a.libera.length ? 'Esta ação libera: ' + a.libera.map(l => l + ' — ' + (X.find(b => b.id === l) || {}).acao).join('; ') : '';
 }
@@ -1024,7 +1037,7 @@ $('btnSalvarAcao').onclick = async () => {
   const r = lerAcao();
   if (!r.acao) return toast('Preencha a ação');
   if (!r.responsavel) return toast('Escolha o responsável');
-  if (!r.projeto) return toast('Escolha o projeto');
+  if (!r.projeto) return toast('Escolha o investimento');
   if (!r.fase) return toast('Escolha a fase');
   if (!r.prazo) return toast('Preencha o prazo final');
   if (r.inicio && r.prazo < r.inicio) return toast('O prazo final é anterior ao início');
@@ -1044,24 +1057,24 @@ $('btnExcluirAcao').onclick = async () => {
 // ---------- modal projeto ----------
 function abrirProj(id) {
   const p = DB.Projetos.find(x => x.id === id) || {status:'Em andamento'};
-  ['id','nome','gerente','inicio','fim','status'].forEach(c => $('p_' + c).value = p[c] || '');
+  ['id','nome','gerente','inicio','fim','status','valor_previsto','valor_investido','valor_esperado'].forEach(c => $('p_' + c).value = p[c] || '');
   $('p_nome').dataset.antigo = p.nome || '';
   $('btnExcluirProj').style.display = id ? '' : 'none';
   $('mProj').classList.add('on'); atualizarModo();
 }
 $('btnSalvarProj').onclick = async () => {
-  const r = {}; ['id','nome','gerente','inicio','fim','status'].forEach(c => r[c] = $('p_' + c).value.trim());
+  const r = {}; ['id','nome','gerente','inicio','fim','status','valor_previsto','valor_investido','valor_esperado'].forEach(c => r[c] = $('p_' + c).value.trim());
   if (!r.nome) return toast('Preencha o nome');
   const antigo = $('p_nome').dataset.antigo;
   if (antigo && antigo !== r.nome && X.some(a => a.projeto === antigo))
     if (!confirm(`As ações ligadas a "${antigo}" continuarão com o nome antigo na planilha. Renomeie também na aba Acoes. Continuar?`)) return;
-  if (DB.Projetos.some(p => p.nome === r.nome && p.id !== r.id)) return toast('Já existe um projeto com esse nome');
-  if (await enviar('salvar', 'Projetos', {registro: r})) { fechar(); toast('Projeto salvo'); }
+  if (DB.Projetos.some(p => p.nome === r.nome && p.id !== r.id)) return toast('Já existe um investimento com esse nome');
+  if (await enviar('salvar', 'Projetos', {registro: r})) { fechar(); toast('Investimento salvo'); }
 };
 $('btnExcluirProj').onclick = async () => {
-  if (X.some(a => a.projeto === $('p_nome').value)) return toast('Exclua ou mova as ações deste projeto antes');
-  if (!confirm('Excluir este projeto?')) return;
-  if (await enviar('excluir', 'Projetos', {chave: $('p_id').value})) { fechar(); toast('Projeto excluído'); }
+  if (X.some(a => a.projeto === $('p_nome').value)) return toast('Exclua ou mova as ações deste investimento antes');
+  if (!confirm('Excluir este investimento?')) return;
+  if (await enviar('excluir', 'Projetos', {chave: $('p_id').value})) { fechar(); toast('Investimento excluído'); }
 };
 
 const fechar = () => document.querySelectorAll('.modal').forEach(m => m.classList.remove('on'));
@@ -1097,11 +1110,11 @@ function etapasImpl() {
   return [
     {t:'Dados da empresa', d:'Nome, subtítulo, logo e horário do e-mail diário. É o que aparece no topo do painel e nos e-mails.',
       ok: !!cfg('empresa') && !!cfg('hora_email'), st: cfg('empresa') ? (cfg('hora_email') ? 'Completo' : 'Falta o horário do e-mail') : 'Não iniciado', b:'Preencher', f: () => irPara('config')},
-    {t:'Equipe', d:'Quem participa dos projetos. Cada pessoa com e-mail recebe todo dia as próprias ações e prazos.',
+    {t:'Equipe', d:'Quem participa dos investimentos. Cada pessoa com e-mail recebe todo dia as próprias ações e prazos.',
       ok: R.length >= 2 && comEmail === R.length, st: R.length ? `${R.length} pessoa(s) · ${comEmail} com e-mail` : 'Nenhuma pessoa cadastrada', b:'+ Pessoa', f: () => abrirResp('')},
-    {t:'Projetos', d:'Os projetos que a equipe acompanha, com gerente, início e término previsto.',
-      ok: DB.Projetos.length >= 1 && DB.Projetos.every(p => p.inicio && p.fim), st: DB.Projetos.length ? `${DB.Projetos.length} projeto(s)` : 'Nenhum projeto cadastrado', b:'+ Projeto', f: () => abrirProj('')},
-    {t:'Ações em andamento', d:'O que precisa ser feito em cada projeto: o quê, quem, até quando. Elas alimentam os cartões, a linha do tempo e os e-mails.',
+    {t:'Investimentos', d:'Os investimentos acompanhados: responsável, prazos, valor previsto, já investido e retorno esperado.',
+      ok: DB.Projetos.length >= 1 && DB.Projetos.every(p => p.inicio && p.fim), st: DB.Projetos.length ? `${DB.Projetos.length} investimento(s)` : 'Nenhum investimento cadastrado', b:'+ Investimento', f: () => abrirProj('')},
+    {t:'Ações em andamento', d:'O que precisa ser feito em cada investimento: o quê, quem, até quando. Elas alimentam os cartões, a linha do tempo e os e-mails.',
       ok: DB.Acoes.length >= 3, st: DB.Acoes.length ? `${DB.Acoes.length} ação(ões)` : 'Nenhuma ação cadastrada', b:'+ Ação', f: () => abrirAcao('')},
     {t:'Reuniões', d:'Reuniões fixas ou já marcadas. Se quiser, cada uma vira evento na agenda Google dos participantes.',
       ok: DB.Reunioes.length >= 1, st: DB.Reunioes.length ? `${DB.Reunioes.length} reunião(ões)` : 'Nenhuma reunião cadastrada', b:'+ Reunião', f: () => abrirReu('')}];
@@ -1149,9 +1162,9 @@ function demoDados() {
     Config: [{chave:'empresa', valor:'Empresa Exemplo'}, {chave:'titulo', valor:'Gestão de Projetos'}, {chave:'logo_url', valor:''}],
     Responsaveis: [{nome:'Ana', area:'Comercial'}, {nome:'Bruno', area:'Engenharia'}, {nome:'Carla', area:'Jurídico'}, {nome:'Diego', area:'Financeiro'}].map(r => ({email:'', ...r})),
     Projetos: [
-      {id:'P1', nome:BG, gerente:'Bruno', inicio:d(-90), fim:d(270), status:'Em andamento'},
-      {id:'P2', nome:CI, gerente:'Ana', inicio:d(-30), fim:d(120), status:'Em andamento'},
-      {id:'P3', nome:LV, gerente:'Bruno', inicio:d(-20), fim:d(330), status:'Planejado'}],
+      {id:'P1', nome:BG, gerente:'Bruno', inicio:d(-90), fim:d(270), status:'Em andamento', valor_previsto:3200000, valor_investido:1450000, valor_esperado:6800000},
+      {id:'P2', nome:CI, gerente:'Ana', inicio:d(-30), fim:d(120), status:'Em andamento', valor_previsto:400000, valor_investido:120000, valor_esperado:900000},
+      {id:'P3', nome:LV, gerente:'Bruno', inicio:d(-20), fim:d(330), status:'Planejado', valor_previsto:1800000, valor_investido:250000, valor_esperado:3500000}],
     Reunioes: (() => { const s = new Date(HOJE); s.setDate(s.getDate() - (s.getDay() + 6) % 7); const w = n => { const x = new Date(s); x.setDate(x.getDate() + n); return iso(x); };
       return [{id:'R1', data:w(0), hora:'09:00', assunto:'Alinhamento semanal', projeto:'', participantes:'Toda a equipe', local:'Sala de reunião'},
         {id:'R2', data:w(1), hora:'15:00', assunto:'Licença ambiental com o órgão', projeto:BG, participantes:'Carla, Bruno', local:'Secretaria de Meio Ambiente'},
