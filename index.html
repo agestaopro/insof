@@ -231,6 +231,54 @@ button.pri{background:var(--azul2);border-color:var(--azul2)}
 .inv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 6px;background:var(--bege3);border-radius:16px;padding:10px 12px}
 .inv div{display:flex;flex-direction:column}.inv span{font-size:11px;color:var(--mut)}.inv b{font-size:15px;color:var(--azul)}.inv b.ret{color:var(--ok)}
 .barinv{height:8px;border-radius:99px;background:#eee6d8;overflow:hidden}.barinv i{display:block;height:100%;background:var(--ouro);border-radius:99px}
+
+/* ======== visual B.I. (tokens InSof) ======== */
+:root{--bg:#F8FAFC;--card:#fff;--bd:#E2E8F0;--tx:#0F172A;--mut:#64748B;--azul:#0F294A;--azul2:#1E3A8A;--ouro:#B48A4E;--pri:#1E3A8A;--hd:#0F294A;
+--bege:#F1F5F9;--bege2:#F1F5F9;--bege3:#F8FAFC;--atr:#991B1B;--ok:#166534;--rep:#92400E}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:#475569;font-feature-settings:"tnum"}
+header{height:64px;background:#fff!important;border-bottom:1px solid var(--bd);padding:0 24px}
+.marca h1{color:var(--tx);font-size:16px;font-weight:700}.marca .sub{font-size:11px}
+.marca img{height:34px;border-radius:8px}
+header .tag{background:#F1F5F9;color:#475569;border:0;border-radius:6px;font-weight:500}
+nav{background:#fff;border-bottom:1px solid var(--bd);padding:0 24px;gap:6px}
+nav button,nav button.on{border-radius:0!important;margin:0!important;padding:14px 12px!important;background:none!important;border-bottom:2px solid transparent!important;font-weight:500!important}
+nav button.on{color:var(--tx)!important;border-bottom-color:var(--ouro)!important}
+button,select,input,.chip,.st,.ub,.pst,.tag{border-radius:6px!important}
+textarea{border-radius:8px!important}
+button{padding:7px 12px;font-weight:500;font-size:13px}
+button.pri{background:var(--azul)!important;border-color:var(--azul)!important;color:#fff}
+.card,.box,.pc,.mbox,.rc,.dia,.ptopo,.impl,.impl-topo,.impl-pronto{border-radius:12px!important}
+.box,.pc,.ptopo,.impl,.impl-topo{background:#fff!important;border:1px solid var(--bd)!important;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.box h2,.pc h3,.ptopo h2{color:var(--tx)!important}
+.box h2{font-size:14px;font-weight:600}
+.pc{border-top:1px solid var(--bd)!important}
+.pc .big{font-size:22px!important;color:var(--tx)!important}
+.pc .bar,.barinv{height:6px!important;background:#F1F5F9!important;border-radius:99px}.pc .bar>div{background:var(--azul2)!important}.barinv i{background:var(--azul2)!important}
+.inv{background:#F8FAFC!important;border-radius:8px!important}.inv b{color:var(--tx)!important}.inv b.ret{color:var(--ok)!important}
+th{font-size:11px!important;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)!important}
+td{color:var(--tx)}
+.st{font-weight:500}
+#anos{display:none!important}
+/* KPIs */
+.kpis4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:4px 0 18px}
+.kp{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:16px 18px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.kp .l{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:600}
+.kp .n{font-size:26px;font-weight:700;color:var(--tx);margin-top:6px;line-height:1.1}.kp .n small{font-size:14px;color:var(--mut);font-weight:500}
+.kp .s{font-size:12px;color:var(--mut);margin-top:4px}
+.kp.saude{display:flex;align-items:center;gap:14px}.kp.saude .lg{display:grid;gap:3px;font-size:12px}
+.kp .dt{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.pag-tit{font-size:20px;font-weight:600;color:var(--tx);margin:0}.pag-sub{color:var(--mut);margin:2px 0 16px}
+/* Ações: filtros compactos */
+.rcards{display:flex!important;flex-wrap:wrap;gap:8px!important}
+.rc{background:#fff!important;padding:6px 10px!important;border-radius:6px!important;display:inline-flex!important;align-items:center;gap:6px}
+.rc .n{font-size:13px!important;font-weight:700;color:var(--tx)}.rc .small{display:none}
+.rc.on{background:var(--azul)!important;border-color:var(--azul)!important;color:#fff!important}.rc.on b,.rc.on .n{color:#fff!important}
+/* Reunião: colunas */
+.tres .box{background:#F1F5F9!important;border:0!important;box-shadow:none}
+.tres .box h2{font-size:11px!important;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)!important}
+.tres .box .br,.tres .box .it,.tres .box tr{background:#fff}
+.dia{background:#fff!important}.dia.hoje{border-color:var(--azul2)!important;box-shadow:inset 0 2px 0 var(--azul2)}
+.reu{border-left-color:var(--ouro)!important;background:#F8FAFC!important;box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -259,7 +307,7 @@ button.pri{background:var(--azul2);border-color:var(--azul2)}
   <button data-t="projetos" class="on">Investimentos</button>
   <button data-t="reuniao">Reunião</button>
   <button data-t="acoes">Ações</button>
-  <button data-t="implantacao" id="abaImpl" class="oculto">🚀 Implantação</button>
+  <button data-t="implantacao" id="abaImpl" class="oculto">Implantação</button>
 </nav>
 
 <main>
@@ -481,6 +529,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbyp6VUsaMc31H7QjEdCPFHn
 const STATUS = ['Não iniciada', 'Em andamento', 'Concluída', 'Cancelada'];
 const FASES = ['Planejamento', 'Execução', 'Controle'];
 const URG = ['Crítica', 'Alta', 'Média', 'Baixa'];
+const PASTEL = {'Crítica':'background:#FEE2E2;color:#991B1B','Atrasada':'background:#FEE2E2;color:#991B1B','Alta':'background:#FFEDD5;color:#9A3412','Média':'background:#FEF3C7;color:#92400E','Baixa':'background:#DCFCE7;color:#166534',
+  'Concluída':'background:#DCFCE7;color:#166534','Em andamento':'background:#DBEAFE;color:#1E3A8A','Não iniciada':'background:#F1F5F9;color:#475569','Cancelada':'background:#F1F5F9;color:#94A3B8','Replanejada':'background:#FEF3C7;color:#92400E'};
 const URG_COR = {'Crítica':'var(--u-critica)','Alta':'var(--u-alta)','Média':'var(--u-media)','Baixa':'var(--u-baixa)'};
 const COR = {'Não iniciada':'var(--ini)','Em andamento':'var(--and)','Concluída':'var(--ok)','Cancelada':'var(--can)','Atrasada':'var(--atr)'};
 const PROJ_ST = ['Planejado','Em andamento','Concluído','Suspenso'];
@@ -542,9 +592,9 @@ function enriquecerTudo() {
   X = base;
 }
 const urgRank = u => { const i = URG.indexOf(u); return i < 0 ? 9 : i; };
-const urgTag = a => a.urg ? `<span class="ub ${a.urgManual ? 'm' : ''}" style="background:${URG_COR[a.urg]};${a.urg==='Média'?'color:#3b2f00':''}" title="${a.urgManual ? 'Definida manualmente' : 'Sugerida pelo sistema (' + a.pontos + ' pts)'}">${a.urg}</span>` : '';
+const urgTag = a => a.urg ? `<span class="ub ${a.urgManual ? 'm' : ''}" style="${PASTEL[a.urg] || ''}" title="${a.urgManual ? 'Definida manualmente' : 'Sugerida pelo sistema (' + a.pontos + ' pts)'}">${a.urg}</span>` : '';
 const stTag = a => { const s = a.atrasada ? 'Atrasada' : (a.status || 'Não iniciada');
-  return `<span class="st" style="background:${COR[s] || 'var(--ini)'}">${esc(s)}${a.atrasada ? ' · ' + a.diasAtraso + 'd' : ''}</span>` +
+  return `<span class="st" style="${PASTEL[s] || PASTEL['Não iniciada']}">${esc(s)}${a.atrasada ? ' · ' + a.diasAtraso + 'd' : ''}</span>` +
     (a.bloqueada ? ` <span class="lock" title="Aguardando: ${esc(a.pendentes.join(', '))}">🔒 Aguardando ${esc(a.pendentes.join(', '))}</span>` : ''); };
 
 function filtrar(lista) {
@@ -994,7 +1044,14 @@ function renderCartoes() {
   const concAno = X.filter(a => a.status === 'Concluída' && String(a.concluida_em || a.novo_prazo || a.prazo || '').startsWith(anoSel)).length;
   const prazoAno = X.filter(a => String(a.novo_prazo || a.prazo || '').startsWith(anoSel)).length;
   const PA = DB.Projetos.filter(noAno), tI = PA.reduce((s,p) => s + num(p.valor_investido), 0), tE = PA.reduce((s,p) => s + num(p.valor_esperado), 0);
-  $('resumo').innerHTML = `<b>${PA.length}</b> investimentos em ${anoSel}${tI || tE ? ` · <b>${brlc(tI)}</b> investidos · <b>${brlc(tE)}</b> de retorno esperado` : ''} · <b>${prazoAno}</b> ações com prazo no ano · <b>${concAno}</b> concluídas · <span class="sem vermelho"></span> <b>${cnt('vermelho')}</b> crítico(s) · <span class="sem amarelo"></span> <b>${cnt('amarelo')}</b> em atenção · <span class="sem verde"></span> <b>${cnt('verde')}</b> no ritmo`;
+  { const atrN = X.filter(a => a.atrasada).length, abN = X.filter(a => a.aberta).length, cv = cnt('vermelho'), ca = cnt('amarelo'), cg = cnt('verde'), tot = cv + ca + cg || 1;
+    const arco = (v, off, cor) => `<circle cx="21" cy="21" r="15.9" fill="none" stroke="${cor}" stroke-width="6" stroke-dasharray="${v/tot*100} ${100 - v/tot*100}" stroke-dashoffset="${-off/tot*100}" transform="rotate(-90 21 21)"/>`;
+    $('resumo').innerHTML = `<h1 class="pag-tit">Investimentos</h1><p class="pag-sub">Situação da carteira em ${fd(iso(HOJE))}</p><div class="kpis4">
+      <div class="kp"><div class="l">Investimentos</div><div class="n">${PA.length}</div><div class="s">${PA.filter(p => p.status === 'Em andamento').length} em andamento</div></div>
+      <div class="kp"><div class="l">Ações</div><div class="n">${concAno} <small>/ ${X.length}</small></div><div class="s">concluídas · ${abN} em aberto${atrN ? ` · <b style="color:var(--atr)">${atrN} atrasada(s)</b>` : ''}</div></div>
+      <div class="kp"><div class="l">Carteira</div><div class="n">${brlc(tI)}</div><div class="s">investidos · <b style="color:var(--ok)">${brlc(tE)}</b> de retorno esperado</div></div>
+      <div class="kp saude"><svg width="58" height="58" viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.9" fill="none" stroke="#F1F5F9" stroke-width="6"/>${cv ? arco(cv, 0, '#DC2626') : ''}${ca ? arco(ca, cv, '#D97706') : ''}${cg ? arco(cg, cv + ca, '#16A34A') : ''}</svg>
+        <div><div class="l">Saúde da carteira</div><div class="lg"><span><i class="dt" style="background:#DC2626"></i>${cv} crítico(s)</span><span><i class="dt" style="background:#D97706"></i>${ca} em atenção</span><span><i class="dt" style="background:#16A34A"></i>${cg} no ritmo</span></div></div></div></div>`; }
   const L = DB.Projetos.filter(noAno).sort((a,b) => ordSem(a.nome) - ordSem(b.nome) || String(a.nome).localeCompare(String(b.nome),'pt-BR'));
   $('pcards').innerHTML = L.length ? L.map(p => {
     const A = X.filter(a => a.projeto === p.nome), v = blocoAgg(A), s = semaforo(p.nome);
