@@ -196,6 +196,29 @@ body.cheia .li{font-size:17px}body.cheia .rtopo h2{font-size:32px}
 .lbox h2{margin:0;color:var(--azul);font-size:20px}.lbox input{width:100%}.lbox button{width:100%;padding:10px}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1d2330;color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:20}
 .oculto{display:none!important}
+
+/* ---- visual leve e arredondado ---- */
+header{background:#fff;color:var(--azul);border-bottom:1px solid var(--bd)}
+header .tag{background:var(--bege2);color:var(--azul);border:1px solid var(--bd)}
+header button,header .link{color:var(--azul)}
+.marca h1{color:var(--azul);font-weight:600}.marca .sub{color:var(--mut);opacity:1}
+.marca img{background:none;border-radius:50%;padding:0}
+nav{background:#fbf9f5}
+nav button{border-radius:999px;border-bottom:none;margin:7px 0;padding:8px 16px}
+nav button.on{background:var(--bege2);border-bottom:none;font-weight:600}
+button,select,input,.chip{border-radius:999px}
+button{padding:7px 16px}
+textarea{border-radius:18px}
+button.pri{background:var(--azul2);border-color:var(--azul2)}
+.card,.box,.pc,.mbox,.rc,.dia{border-radius:26px}
+.pc,.pc:nth-child(3n+2),.pc:nth-child(3n){background:#fff;border-top:3px solid var(--ouro)}
+.pc:hover{box-shadow:0 8px 24px rgba(23,50,90,.08)}
+.card.az{background:#fff;border:1px solid var(--bd);color:var(--tx)}.card.az .l,.card.az .s{color:var(--mut)}
+.br{border-radius:14px}
+.st,.ub,.pst,.tag{border-radius:999px}
+.sem{border-radius:50%}
+.anos{display:flex;gap:6px;align-items:center;margin:0 0 12px}
+.anos button.on{background:var(--azul2);color:#fff;border-color:var(--azul2)}
 </style>
 </head>
 <body>
@@ -228,6 +251,7 @@ body.cheia .li{font-size:17px}body.cheia .rtopo h2{font-size:32px}
 
 <main>
   <section id="t-projetos">
+    <div class="anos" id="anos"></div>
     <p class="resumo" id="resumo"></p>
     <div class="pcards" id="pcards"></div>
     <p style="margin-top:14px"><button class="link" id="btnGerenciar">Gerenciar projetos ▾</button></p>
@@ -903,9 +927,14 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 function renderCartoes() {
   renderAgenda();
   const ab = X.filter(a => a.aberta);
-  const S = DB.Projetos.map(p => semaforo(p.nome).cor), cnt = c => S.filter(x => x === c).length;
-  $('resumo').innerHTML = `<b>${DB.Projetos.length}</b> projetos · <span class="sem vermelho"></span> <b>${cnt('vermelho')}</b> crítico(s) · <span class="sem amarelo"></span> <b>${cnt('amarelo')}</b> em atenção · <span class="sem verde"></span> <b>${cnt('verde')}</b> no ritmo`;
-  const L = [...DB.Projetos].sort((a,b) => ordSem(a.nome) - ordSem(b.nome) || String(a.nome).localeCompare(String(b.nome),'pt-BR'));
+  const S = DB.Projetos.filter(noAno).map(p => semaforo(p.nome).cor), cnt = c => S.filter(x => x === c).length;
+  const anos = [...new Set(['2026','2027', ...DB.Projetos.flatMap(p => [String(p.inicio||'').slice(0,4), String(p.fim||'').slice(0,4)]).filter(a => a >= '2026')])].sort();
+  $('anos').innerHTML = '<span class="small">Ano:</span>' + anos.map(a => `<button class="${a === anoSel ? 'on' : ''}" data-ano="${a}">${a}</button>`).join('');
+  $('anos').querySelectorAll('button').forEach(b => b.onclick = () => { anoSel = b.dataset.ano; render(); });
+  const concAno = X.filter(a => a.status === 'Concluída' && String(a.concluida_em || a.novo_prazo || a.prazo || '').startsWith(anoSel)).length;
+  const prazoAno = X.filter(a => String(a.novo_prazo || a.prazo || '').startsWith(anoSel)).length;
+  $('resumo').innerHTML = `<b>${DB.Projetos.filter(noAno).length}</b> projetos em ${anoSel} · <b>${prazoAno}</b> ações com prazo no ano · <b>${concAno}</b> concluídas · <span class="sem vermelho"></span> <b>${cnt('vermelho')}</b> crítico(s) · <span class="sem amarelo"></span> <b>${cnt('amarelo')}</b> em atenção · <span class="sem verde"></span> <b>${cnt('verde')}</b> no ritmo`;
+  const L = DB.Projetos.filter(noAno).sort((a,b) => ordSem(a.nome) - ordSem(b.nome) || String(a.nome).localeCompare(String(b.nome),'pt-BR'));
   $('pcards').innerHTML = L.length ? L.map(p => {
     const A = X.filter(a => a.projeto === p.nome), v = blocoAgg(A), s = semaforo(p.nome);
     return `<div class="pc" data-proj="${esc(p.nome)}" role="button" tabindex="0"><div class="top"><h3><span class="sem ${s.cor}" title="${s.txt}"></span> ${esc(p.nome)}</h3><span class="pst">${esc(p.status)}</span></div>
@@ -914,6 +943,8 @@ function renderCartoes() {
   }).join('') : '<div class="vazio">Nenhum projeto cadastrado. Use "Gerenciar projetos".</div>';
 }
 
+let anoSel = String(Math.max(2026, new Date().getFullYear()));
+function noAno(p) { const i = String(p.inicio || '').slice(0,4) || '0000', f = String(p.fim || '').slice(0,4) || '9999'; return i <= anoSel && f >= anoSel; }
 function renderProjetos() {
   const L = [...DB.Projetos].sort((a,b) => String(a.nome).localeCompare(String(b.nome),'pt-BR'));
   $('tabProj').innerHTML = L.length ? `<table><tr><th>Projeto</th><th>Gerente</th><th>Período</th><th>Status</th><th class="num">Ações</th><th class="num">Atrasadas</th><th class="num">Concluídas</th><th class="num">Avanço físico</th><th class="num">Financeiro</th></tr>` +
