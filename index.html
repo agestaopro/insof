@@ -267,7 +267,7 @@ button.pri{background:var(--azul2);border-color:var(--azul2)}
     <div class="anos" id="anos"></div>
     <p class="resumo" id="resumo"></p>
     <div class="pcards" id="pcards"></div>
-    <p style="margin-top:14px"><button class="link" id="btnGerenciar">Gerenciar investimentos ▾</button></p>
+    <p style="margin-top:14px;display:flex;gap:10px;align-items:center"><button class="link" id="btnGerenciar">Gerenciar investimentos ▾</button><span style="flex:1"></span><button id="btnRelatorio">📄 Gerar relatório</button></p>
     <div class="box oculto" id="gerProj"><h2>Cadastro de investimentos <button class="pri edit" id="btnNovoProj">+ Novo investimento</button></h2><div id="tabProj"></div></div>
 
     <div class="secao"><span>📅 Agenda da semana</span><i></i></div>
@@ -440,6 +440,7 @@ button.pri{background:var(--azul2);border-color:var(--azul2)}
     <label>Investimento (opcional)<select id="re_projeto"></select></label>
     <label>Local ou link<input id="re_local" maxlength="300"></label>
     <label class="full">Participantes<input id="re_participantes" maxlength="300" placeholder="Ex.: Bruno, Carla, equipe da prefeitura"></label>
+    <label class="full">Pauta (um item por linha)<textarea id="re_pauta" rows="5" maxlength="3000" placeholder="1. Situação do terreno de Viçosa&#10;2. Licença ambiental&#10;3. Próximos passos"></textarea></label>
     <label class="full" style="flex-direction:row;align-items:center;gap:8px;color:var(--tx);font-size:13px"><input type="checkbox" id="re_agenda" style="width:auto;min-width:auto"> Criar evento no Google Agenda e enviar convite aos participantes</label>
   </div>
   <div class="macoes">
@@ -850,7 +851,7 @@ function renderAgenda() {
   $('semana').className = 'semana' + (fds ? ' fds' : '');
   $('semana').innerHTML = vis.map(d => { const L = doDia(d), hoje = iso(d) === iso(HOJE);
     return `<div class="dia ${hoje ? 'hoje' : ''} ${L.length ? '' : 'vazio-m'}"><h4>${DIAS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}${hoje ? ' · hoje' : ''}</h4>
-      ${L.map(x => `<div class="reu" data-reu="${esc(x.id)}"><b>${esc(x.hora || '--:--')}</b> ${esc(x.assunto)}${x.agenda === 'Sim' ? ' <span title="Na agenda Google">📅</span>' : ''}${x.projeto ? `<span class="small">${esc(x.projeto)}</span>` : ''}${x.local ? `<span class="small">📍 ${esc(x.local)}</span>` : ''}</div>`).join('') || '<span class="small">—</span>'}</div>`; }).join('');
+      ${L.map(x => `<div class="reu" data-reu="${esc(x.id)}"><b>${esc(x.hora || '--:--')}</b> ${esc(x.assunto)}${x.pauta ? ' <span title="Tem pauta">📋</span>' : ''}${x.agenda === 'Sim' ? ' <span title="Na agenda Google">📅</span>' : ''}${x.projeto ? `<span class="small">${esc(x.projeto)}</span>` : ''}${x.local ? `<span class="small">📍 ${esc(x.local)}</span>` : ''}</div>`).join('') || '<span class="small">—</span>'}</div>`; }).join('');
   if (!vis.some(d => doDia(d).length)) $('semana').innerHTML += '';
 }
 function proxReuniao(proj) {
@@ -860,7 +861,7 @@ function proxReuniao(proj) {
 function abrirReu(id) {
   const x = (DB.Reunioes || []).find(r => r.id === id) || {data: iso(HOJE), projeto: $('fProj').value};
   opcoes($('re_projeto'), nomesProj(), '—');
-  ['id','assunto','data','hora','projeto','local','participantes'].forEach(k => $('re_' + k).value = x[k] || '');
+  ['id','assunto','data','hora','projeto','local','participantes','pauta'].forEach(k => $('re_' + k).value = x[k] || '');
   $('re_agenda').checked = x.agenda === 'Sim';
   $('mReuTit').textContent = id ? 'Reunião' : 'Nova reunião';
   $('btnExcluirReu').style.display = id ? '' : 'none';
@@ -871,7 +872,7 @@ $('semAnt').onclick = () => { semOff--; renderAgenda(); };
 $('semProx').onclick = () => { semOff++; renderAgenda(); };
 $('semHoje').onclick = () => { semOff = 0; renderAgenda(); };
 $('btnSalvarReu').onclick = async () => {
-  const x = {}; ['id','assunto','data','hora','projeto','local','participantes'].forEach(k => x[k] = $('re_' + k).value.trim());
+  const x = {}; ['id','assunto','data','hora','projeto','local','participantes','pauta'].forEach(k => x[k] = $('re_' + k).value.trim());
   x.agenda = $('re_agenda').checked ? 'Sim' : '';
   if (!x.assunto) return toast('Preencha o assunto');
   if (!x.data) return toast('Preencha a data');
@@ -947,6 +948,37 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 document.addEventListener('keydown', e => { if ($('t-reuniao').classList.contains('oculto') || document.querySelector('.modal.on')) return;
   if (e.key === 'ArrowRight') $('rProx').click(); if (e.key === 'ArrowLeft') $('rAnt').click(); });
 $('btnVoltar').onclick = () => irPara('projetos');
+// ---------- relatório ----------
+$('btnRelatorio').onclick = () => {
+  const emp = cfg('empresa') || 'Empresa', logo = cfg('logo_url'), P = DB.Projetos.filter(noAno);
+  const tP = P.reduce((s,p) => s + num(p.valor_previsto), 0), tI = P.reduce((s,p) => s + num(p.valor_investido), 0), tE = P.reduce((s,p) => s + num(p.valor_esperado), 0);
+  const atr = X.filter(a => a.atrasada).sort((a,b) => b.diasAtraso - a.diasAtraso);
+  const lim = new Date(HOJE); lim.setDate(lim.getDate() + 30);
+  const prox = X.filter(a => a.aberta && !a.atrasada && a.vigente && pd(a.vigente) <= lim).sort((a,b) => String(a.vigente).localeCompare(String(b.vigente)));
+  const reu = DB.Reunioes.filter(r => r.data >= iso(HOJE)).sort((a,b) => (a.data + a.hora).localeCompare(b.data + b.hora)).slice(0, 8);
+  const linhaInv = p => { const v = blocoAgg(X.filter(a => a.projeto === p.nome)), s = semaforo(p.nome);
+    return `<tr><td><span class="d ${s.cor}"></span>${esc(p.nome)}<br><small>${esc(p.gerente || '')} · ${fd(p.inicio)} a ${fd(p.fim)}</small></td><td>${esc(p.status)}</td>
+      <td class="n">${p.valor_previsto ? brlc(num(p.valor_previsto)) : '—'}</td><td class="n">${p.valor_investido ? brlc(num(p.valor_investido)) : '—'}</td><td class="n">${p.valor_esperado ? brlc(num(p.valor_esperado)) : '—'}</td>
+      <td class="n">${Math.round(v.av*100)}%</td><td class="n">${v.at || '—'}</td></tr>`; };
+  const tab = (cab, linhas, vazio) => linhas.length ? `<table><tr>${cab.map(c => `<th>${c}</th>`).join('')}</tr>${linhas.join('')}</table>` : `<p class="v">${vazio}</p>`;
+  const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório ${esc(emp)} ${fd(iso(HOJE))}</title><style>
+    body{font-family:Arial,sans-serif;color:#1f2a37;margin:32px;font-size:12px}header{display:flex;align-items:center;gap:16px;border-bottom:3px solid #c4a987;padding-bottom:12px;margin-bottom:18px}
+    header img{height:56px}h1{font-size:20px;color:#17325a;margin:0}h2{font-size:14px;color:#17325a;margin:22px 0 8px;border-left:4px solid #c4a987;padding-left:8px}
+    .k{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.k div{border:1px solid #e9e1d3;border-radius:12px;padding:10px}.k b{display:block;font-size:18px;color:#17325a}.k span{color:#6b6458;font-size:11px}
+    table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11px;color:#6b6458;border-bottom:2px solid #e9e1d3;padding:6px}td{padding:6px;border-bottom:1px solid #eee;vertical-align:top}
+    td.n{white-space:nowrap}small{color:#6b6458}.d{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}.d.vermelho{background:#d92d20}.d.amarelo{background:#eab308}.d.verde{background:#1a9b5b}
+    .r{color:#d92d20;font-weight:bold}.v{color:#6b6458}footer{margin-top:28px;color:#6b6458;font-size:10px;border-top:1px solid #e9e1d3;padding-top:8px}
+    .bt{position:fixed;top:12px;right:12px}@media print{.bt{display:none}body{margin:12mm}}</style></head><body>
+    <button class="bt" onclick="print()">Imprimir / salvar em PDF</button>
+    <header>${logo ? `<img src="${esc(logo)}" alt="">` : ''}<div><h1>${esc(emp)} · Relatório de investimentos</h1><small>${anoSel} · emitido em ${fd(iso(HOJE))}</small></div></header>
+    <div class="k"><div><span>Investimentos em ${anoSel}</span><b>${P.length}</b></div><div><span>Valor previsto</span><b>${brlc(tP)}</b></div><div><span>Já investido</span><b>${brlc(tI)}</b></div><div><span>Retorno esperado</span><b style="color:#1a9b5b">${brlc(tE)}</b></div></div>
+    <h2>Investimentos</h2>${tab(['Investimento','Situação','Previsto','Investido','Retorno esperado','Ações executadas','Atrasadas'], P.map(linhaInv), 'Nenhum investimento cadastrado.')}
+    <h2>Ações atrasadas (${atr.length})</h2>${tab(['Ação','Responsável','Investimento','Prazo','Atraso'], atr.map(a => `<tr><td>${esc(a.acao)}</td><td>${esc(a.responsavel)}</td><td>${esc(a.projeto)}</td><td>${fd(a.vigente)}</td><td class="r">${a.diasAtraso} dia(s)</td></tr>`), 'Nenhuma ação atrasada.')}
+    <h2>Próximos 30 dias (${prox.length})</h2>${tab(['Ação','Responsável','Investimento','Prazo'], prox.map(a => `<tr><td>${esc(a.acao)}</td><td>${esc(a.responsavel)}</td><td>${esc(a.projeto)}</td><td>${fd(a.vigente)}</td></tr>`), 'Nenhum prazo nos próximos 30 dias.')}
+    <h2>Próximas reuniões</h2>${tab(['Data','Assunto','Local','Pauta'], reu.map(r => `<tr><td>${fd(r.data)} ${esc(r.hora || '')}</td><td>${esc(r.assunto)}</td><td>${esc(r.local || '')}</td><td>${esc(r.pauta || '').replace(/\n/g,'<br>')}</td></tr>`), 'Nenhuma reunião marcada.')}
+    <footer>${esc(emp)} · Gerado pelo painel de gestão de investimentos</footer></body></html>`;
+  const w = window.open('', '_blank'); if (!w) return toast('Permita pop-ups para gerar o relatório'); w.document.write(html); w.document.close();
+};
 $('btnLinha').onclick = () => { const h = $('linhaBox').classList.toggle('oculto'); $('btnLinha').textContent = 'Linha do tempo ' + (h ? '▾' : '▴'); if (!h) renderGantt(); };
 $('btnCfg').onclick = () => irPara('config');
 $('aTodas').onchange = () => { renderTabela(filtrar(X)); rotular(); };
