@@ -219,6 +219,15 @@ button.pri{background:var(--azul2);border-color:var(--azul2)}
 .sem{border-radius:50%}
 .anos{display:flex;gap:6px;align-items:center;margin:0 0 12px}
 .anos button.on{background:var(--azul2);color:#fff;border-color:var(--azul2)}
+.impl-topo{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#fff;border:1px solid var(--bd);border-radius:26px;padding:20px 24px;margin-bottom:14px}
+.impl{display:grid;grid-template-columns:46px 1fr auto;gap:14px;align-items:center;background:#fff;border:1px solid var(--bd);border-radius:22px;padding:16px 20px;margin-bottom:10px}
+.impl .num{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bege2);color:var(--azul);font-weight:700;font-size:16px}
+.impl.ok .num{background:var(--ok);color:#fff}.impl.ok{border-color:#cfe9da}
+.impl .txt{display:flex;flex-direction:column;gap:3px}.impl .txt b{color:var(--azul);font-size:15px}
+.impl-st{font-size:12px;font-weight:600;color:var(--rep)}.impl.ok .impl-st{color:var(--ok)}
+.impl-pronto{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:linear-gradient(135deg,#eef7f1,#fff);border:1px solid #cfe9da;border-radius:26px;padding:22px;margin-top:6px}
+.impl-pronto b{font-size:18px;color:var(--ok)}
+@media (max-width:640px){.impl{grid-template-columns:40px 1fr}.impl button{grid-column:1/3}}
 </style>
 </head>
 <body>
@@ -247,6 +256,7 @@ button.pri{background:var(--azul2);border-color:var(--azul2)}
   <button data-t="projetos" class="on">Projetos</button>
   <button data-t="reuniao">Reunião</button>
   <button data-t="acoes">Ações</button>
+  <button data-t="implantacao" id="abaImpl" class="oculto">🚀 Implantação</button>
 </nav>
 
 <main>
@@ -348,16 +358,26 @@ button.pri{background:var(--azul2);border-color:var(--azul2)}
       <h3>Canceladas</h3><div id="tabCanc"></div></div>
   </section>
 
+  <section id="t-implantacao" class="oculto">
+    <div class="impl-topo"><div><h2 style="margin:0;color:var(--azul)">Bem-vindo ao seu sistema de gestão de projetos</h2>
+      <p class="small" style="margin:6px 0 0">Siga as etapas abaixo para deixar o painel com a cara da sua equipe. Tudo o que você cadastrar aqui já fica valendo.</p></div>
+      <div class="impl-anel" id="implAnel"></div></div>
+    <div id="implEtapas"></div>
+    <div id="implFim"></div>
+  </section>
+
   <section id="t-config" class="oculto">
     <div class="box"><h2>Empresa</h2>
       <div class="form">
         <label class="full">Nome da empresa<input id="c_empresa" maxlength="100"></label>
         <label class="full">Subtítulo<input id="c_titulo" maxlength="100" placeholder="Gestão de Projetos"></label>
         <label class="full">Link da logo (imagem pública .png ou .jpg)<input id="c_logo_url" maxlength="500" placeholder="https://…/logo.png"></label>
+        <label>Horário do e-mail diário<input id="c_hora_email" maxlength="5" placeholder="07:00"></label>
       </div>
       <div class="macoes"><span></span><button class="pri" id="btnSalvarCfg">Salvar empresa</button></div>
     </div>
     <div class="box"><h2>Responsáveis <button class="pri" id="btnNovoResp">+ Novo responsável</button></h2><div id="tabResp"></div></div>
+    <p class="small"><button class="link" id="btnReabrirImpl">Abrir o roteiro de implantação</button></p>
   </section>
 </main>
 
@@ -621,6 +641,8 @@ function render() {
   opcoes($('gProj'), P);
   if ($('fProj').value) $('gProj').value = $('fProj').value;
 
+  $('abaImpl').classList.toggle('oculto', cfg('implantacao') === 'concluida');
+  if (!$('t-implantacao').classList.contains('oculto')) renderImpl();
   const F = filtrar(X);
   renderRespCards(); renderTabela(F); renderCartoes(); renderProjetos(); renderChips(); if (projAtual) renderProjeto(); renderReuniao();
   renderResp();
@@ -758,10 +780,10 @@ function renderConcluidas(F) {
 }
 
 // ---------- configurações ----------
-function preencherConfig() { ['empresa','titulo','logo_url'].forEach(k => $('c_' + k).value = cfg(k)); }
+function preencherConfig() { ['empresa','titulo','logo_url','hora_email'].forEach(k => $('c_' + k).value = cfg(k)); }
 $('btnSalvarCfg').onclick = async () => {
-  const desc = {empresa:'Nome exibido no topo do dash', titulo:'Subtítulo exibido ao lado do nome da empresa', logo_url:'Link público da imagem da logo'};
-  for (const k of ['empresa','titulo','logo_url']) {
+  const desc = {empresa:'Nome exibido no topo do dash', titulo:'Subtítulo exibido ao lado do nome da empresa', logo_url:'Link público da imagem da logo', hora_email:'Horário do e-mail diário'};
+  for (const k of ['empresa','titulo','logo_url','hora_email']) {
     const v = $('c_' + k).value.trim();
     if (v === cfg(k)) continue;
     if (k === 'logo_url' && v && !/^https:\/\//.test(v)) return toast('O link da logo deve começar com https://');
@@ -1067,12 +1089,43 @@ $('btnLimpar').onclick = () => { ['fResp','fProj','fFase','fStatus','fUrg'].forE
 
 $('btnNovaAcao').onclick = () => abrirAcao('');
 $('btnNovoProj').onclick = () => abrirProj('');
+$('btnReabrirImpl').onclick = () => { $('abaImpl').classList.remove('oculto'); irPara('implantacao'); };
 $('btnAtualizar').onclick = carregar;
+// ---------- implantação ----------
+function etapasImpl() {
+  const R = DB.Responsaveis, comEmail = R.filter(r => r.email).length;
+  return [
+    {t:'Dados da empresa', d:'Nome, subtítulo, logo e horário do e-mail diário. É o que aparece no topo do painel e nos e-mails.',
+      ok: !!cfg('empresa') && !!cfg('hora_email'), st: cfg('empresa') ? (cfg('hora_email') ? 'Completo' : 'Falta o horário do e-mail') : 'Não iniciado', b:'Preencher', f: () => irPara('config')},
+    {t:'Equipe', d:'Quem participa dos projetos. Cada pessoa com e-mail recebe todo dia as próprias ações e prazos.',
+      ok: R.length >= 2 && comEmail === R.length, st: R.length ? `${R.length} pessoa(s) · ${comEmail} com e-mail` : 'Nenhuma pessoa cadastrada', b:'+ Pessoa', f: () => abrirResp('')},
+    {t:'Projetos', d:'Os projetos que a equipe acompanha, com gerente, início e término previsto.',
+      ok: DB.Projetos.length >= 1 && DB.Projetos.every(p => p.inicio && p.fim), st: DB.Projetos.length ? `${DB.Projetos.length} projeto(s)` : 'Nenhum projeto cadastrado', b:'+ Projeto', f: () => abrirProj('')},
+    {t:'Ações em andamento', d:'O que precisa ser feito em cada projeto: o quê, quem, até quando. Elas alimentam os cartões, a linha do tempo e os e-mails.',
+      ok: DB.Acoes.length >= 3, st: DB.Acoes.length ? `${DB.Acoes.length} ação(ões)` : 'Nenhuma ação cadastrada', b:'+ Ação', f: () => abrirAcao('')},
+    {t:'Reuniões', d:'Reuniões fixas ou já marcadas. Se quiser, cada uma vira evento na agenda Google dos participantes.',
+      ok: DB.Reunioes.length >= 1, st: DB.Reunioes.length ? `${DB.Reunioes.length} reunião(ões)` : 'Nenhuma reunião cadastrada', b:'+ Reunião', f: () => abrirReu('')}];
+}
+function renderImpl() {
+  const E = etapasImpl(), n = E.filter(e => e.ok).length, p = Math.round(n / E.length * 100);
+  $('implAnel').innerHTML = `<svg viewBox="0 0 36 36" width="92" height="92"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#efe7d8" stroke-width="3.5"/>
+    <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--azul2)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${p * 0.974} 100" transform="rotate(-90 18 18)"/>
+    <text x="18" y="20.5" text-anchor="middle" font-size="8" font-weight="700" fill="var(--azul)">${p}%</text></svg>`;
+  $('implEtapas').innerHTML = E.map((e,i) => `<div class="impl ${e.ok ? 'ok' : ''}"><div class="num">${e.ok ? '✓' : i + 1}</div>
+    <div class="txt"><b>${e.t}</b><span class="small">${e.d}</span><span class="impl-st">${e.st}</span></div>
+    <button class="${e.ok ? '' : 'pri'} edit" data-impl="${i}">${e.ok ? 'Revisar' : e.b}</button></div>`).join('');
+  $('implEtapas').querySelectorAll('[data-impl]').forEach(b => b.onclick = () => E[+b.dataset.impl].f());
+  $('implFim').innerHTML = n === E.length ? `<div class="impl-pronto"><b>🎉 Sistema pronto!</b><span>Todas as etapas foram concluídas. A partir de agora, a equipe recebe os e-mails e acompanha tudo pelo painel.</span>
+    <button class="pri edit" id="btnConcluirImpl">Concluir implantação</button></div>` : '';
+  if ($('btnConcluirImpl')) $('btnConcluirImpl').onclick = async () => { if (await enviar('salvar', 'Config', {registro: {chave:'implantacao', valor:'concluida', descricao:'Implantação concluída'}})) { toast('Implantação concluída'); irPara('projetos'); } };
+  atualizarModo();
+}
 function irPara(t) {
   document.querySelectorAll('#abas button').forEach(x => x.classList.toggle('on', x.dataset.t === t || (t === 'projeto' && x.dataset.t === 'projetos')));
   if (t === 'config') preencherConfig();
   document.querySelector('.fbar').classList.toggle('oculto', t === 'config'); if (t === 'config') $('filtros').classList.add('oculto');
-  ['projetos','projeto','reuniao','acoes','config'].forEach(s => $('t-' + s).classList.toggle('oculto', s !== t));
+  if (t === 'implantacao') renderImpl();
+  ['projetos','projeto','reuniao','acoes','config','implantacao'].forEach(s => $('t-' + s).classList.toggle('oculto', s !== t));
   window.scrollTo(0, 0);
 }
 $('abas').onclick = e => { const b = e.target.closest('button'); if (b) irPara(b.dataset.t); };
