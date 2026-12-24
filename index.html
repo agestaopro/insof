@@ -279,6 +279,7 @@ td{color:var(--tx)}
 .tres .box .br,.tres .box .it,.tres .box tr{background:#fff}
 .dia{background:#fff!important}.dia.hoje{border-color:var(--azul2)!important;box-shadow:inset 0 2px 0 var(--azul2)}
 .reu{border-left-color:var(--ouro)!important;background:#F8FAFC!important;box-shadow:none!important}
+.invmini .inv{margin-top:10px;padding:8px 10px}.invmini .inv b{font-size:13px!important}.invmini .barinv,.invmini .small{display:none}
 </style>
 </head>
 <body>
@@ -304,7 +305,7 @@ td{color:var(--tx)}
 </header>
 
 <nav id="abas">
-  <button data-t="projetos" class="on">Investimentos</button>
+  <button data-t="projetos" class="on">Gestão dos Investimentos</button>
   <button data-t="reuniao">Reunião</button>
   <button data-t="acoes">Ações</button>
   <button data-t="implantacao" id="abaImpl" class="oculto">Implantação</button>
@@ -1046,18 +1047,20 @@ function renderCartoes() {
   const PA = DB.Projetos.filter(noAno), tI = PA.reduce((s,p) => s + num(p.valor_investido), 0), tE = PA.reduce((s,p) => s + num(p.valor_esperado), 0);
   { const atrN = X.filter(a => a.atrasada).length, abN = X.filter(a => a.aberta).length, cv = cnt('vermelho'), ca = cnt('amarelo'), cg = cnt('verde'), tot = cv + ca + cg || 1;
     const arco = (v, off, cor) => `<circle cx="21" cy="21" r="15.9" fill="none" stroke="${cor}" stroke-width="6" stroke-dasharray="${v/tot*100} ${100 - v/tot*100}" stroke-dashoffset="${-off/tot*100}" transform="rotate(-90 21 21)"/>`;
-    $('resumo').innerHTML = `<h1 class="pag-tit">Investimentos</h1><p class="pag-sub">Situação da carteira em ${fd(iso(HOJE))}</p><div class="kpis4">
+    $('resumo').innerHTML = `<h1 class="pag-tit">Gestão dos Investimentos</h1><p class="pag-sub">Ações, prazos e responsáveis em ${fd(iso(HOJE))}</p><div class="kpis4">
       <div class="kp"><div class="l">Investimentos</div><div class="n">${PA.length}</div><div class="s">${PA.filter(p => p.status === 'Em andamento').length} em andamento</div></div>
       <div class="kp"><div class="l">Ações</div><div class="n">${concAno} <small>/ ${X.length}</small></div><div class="s">concluídas · ${abN} em aberto${atrN ? ` · <b style="color:var(--atr)">${atrN} atrasada(s)</b>` : ''}</div></div>
-      <div class="kp"><div class="l">Carteira</div><div class="n">${brlc(tI)}</div><div class="s">investidos · <b style="color:var(--ok)">${brlc(tE)}</b> de retorno esperado</div></div>
+      ${(() => { const lim = new Date(HOJE); lim.setDate(lim.getDate() + 7); const P7 = X.filter(a => a.aberta && !a.atrasada && a.vigente && pd(a.vigente) <= lim), R7 = new Set(P7.map(a => a.responsavel)).size, RA = new Set(X.filter(a => a.atrasada).map(a => a.responsavel));
+        return `<div class="kp"><div class="l">Próximos 7 dias</div><div class="n">${P7.length} <small>prazo(s)</small></div><div class="s">${R7} responsável(is) envolvido(s)${RA.size ? ` · <b style="color:var(--atr)">${RA.size} com atraso</b>` : ''}</div></div>`; })()}
       <div class="kp saude"><svg width="58" height="58" viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.9" fill="none" stroke="#F1F5F9" stroke-width="6"/>${cv ? arco(cv, 0, '#DC2626') : ''}${ca ? arco(ca, cv, '#D97706') : ''}${cg ? arco(cg, cv + ca, '#16A34A') : ''}</svg>
         <div><div class="l">Saúde da carteira</div><div class="lg"><span><i class="dt" style="background:#DC2626"></i>${cv} crítico(s)</span><span><i class="dt" style="background:#D97706"></i>${ca} em atenção</span><span><i class="dt" style="background:#16A34A"></i>${cg} no ritmo</span></div></div></div></div>`; }
   const L = DB.Projetos.filter(noAno).sort((a,b) => ordSem(a.nome) - ordSem(b.nome) || String(a.nome).localeCompare(String(b.nome),'pt-BR'));
   $('pcards').innerHTML = L.length ? L.map(p => {
     const A = X.filter(a => a.projeto === p.nome), v = blocoAgg(A), s = semaforo(p.nome);
     return `<div class="pc" data-proj="${esc(p.nome)}" role="button" tabindex="0"><div class="top"><h3><span class="sem ${s.cor}" title="${s.txt}"></span> ${esc(p.nome)}</h3><span class="pst">${esc(p.status)}</span></div>
-      ${valoresInv(p)}
       <div class="big" style="font-size:20px">${Math.round(v.av*100)}% <span>das ações executadas</span></div>${barra(v.av, '')}
+      <div class="small" style="margin-top:6px">${p.gerente ? '👤 ' + esc(p.gerente) + ' · ' : ''}${X.filter(a => a.projeto === p.nome && a.aberta).length} ação(ões) em aberto</div>
+      <div class="invmini">${valoresInv(p)}</div>
       <div class="ln ${s.cor === 'vermelho' ? 'alerta' : ''}">${esc(s.frase)}</div></div>`;
   }).join('') : '<div class="vazio">Nenhum investimento cadastrado. Use "Gerenciar investimentos".</div>';
 }
