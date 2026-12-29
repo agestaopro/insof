@@ -397,6 +397,7 @@ button.pri,button.pri:hover{background:var(--azul2);border-color:var(--azul2)}bu
 .eq{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;width:100%;justify-content:stretch;align-items:center;text-align:left;border:0;border-top:1px solid var(--bd);border-radius:0;background:none;padding:11px 0;font-weight:400;color:var(--tx)}.eq:first-child{border-top:0}.eq:hover{background:none}.eq:not(:disabled):hover b{color:var(--azul2)}.eq:disabled{cursor:default;opacity:1}.eq .av{width:32px;height:32px;font-size:12px}.eq b{display:block;font-weight:550;font-size:15px;line-height:1.35}.eq small{font-size:13px;color:var(--mut);line-height:1.45}.eq i{font-style:normal;color:var(--atr);font-weight:600}.eq strong{font-size:22px;font-weight:650;letter-spacing:-.02em;min-width:26px;text-align:right}.eq:disabled strong{color:#6B7788;font-weight:500}
 .pres{margin-bottom:16px!important}.prl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pch{min-height:44px;padding:5px 14px 5px 6px;border-radius:22px;gap:9px;font-weight:500;color:var(--tx);text-align:left}.pch .av{width:30px;height:30px}.pch>.ic{width:30px;height:30px;padding:6px;border-radius:50%;background:#1C7A5B;color:#fff;stroke-width:2.6}.pch.on{background:#E2F3EE;border-color:#8CCBB6;color:#0F4A38;font-weight:600}.pch.on:hover{background:#D3ECE4}.pch small{display:block;font-size:12.500px;font-weight:400;line-height:1.2;color:#48596A}.pres .maisp{max-width:460px}
 .tp1 label .cod{display:inline-block;font-size:12.500px;color:#34455C}
+#mVoz .macoes{justify-content:flex-start;gap:8px}#mVoz .macoes .hb{margin-left:auto}@media(max-width:640px){#mVoz .macoes .hb{margin-left:0}}
 </style>
 </head>
 <body>
@@ -651,7 +652,7 @@ button.pri,button.pri:hover{background:var(--azul2);border-color:var(--azul2)}bu
   <p class="small" id="vEx" style="margin:10px 0 0">Exemplo: “Carlos precisa enviar a planilha até sexta, no investimento Timon.”<br>Ou, pelo código: “marcar a ação A30 como concluída”.<br>Ou peça um e-mail: “enviar as ações atrasadas por e-mail para a equipe”.</p>
   </div>
   <div id="vOk" class="oculto" role="status"></div><div id="vRes"></div>
-  <div class="macoes"><button id="btnVozVolta">Voltar</button><button id="btnDesf" class="oculto">Desfazer</button><span class="hb"><button data-fechar>Fechar</button><button class="pri" id="btnPreencher">Registrar</button><button class="pri oculto" id="btnOutra">Falar outra</button><button class="pri" id="btnSalvarVoz">Salvar ação</button></span></div></div></div>
+  <div class="macoes"><button id="btnVozVolta">Voltar</button><button id="btnDesf" class="oculto">Desfazer</button><button id="btnCorr" class="oculto">Corrigir</button><span class="hb"><button data-fechar>Fechar</button><button class="pri" id="btnPreencher">Registrar</button><button class="pri oculto" id="btnOutra">Falar outra</button><button class="pri" id="btnSalvarVoz">Salvar ação</button></span></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -758,7 +759,7 @@ $('lVer').onclick = () => { verSenha($('lSenha').type === 'password'); $('lSenha
 function mostrarLogin(msg) { $('telaLogin').classList.remove('oculto'); $('lErro').textContent = msg || ''; $('lSenha').value = ''; verSenha(false); $('lNome').value = nomeAcesso; setTimeout(() => $(nomeAcesso ? 'lSenha' : 'lNome').focus(), 50); }
 async function carregar() {
   if (DEMO) {
-    try { const s = localStorage.getItem('insofPrevia9'); DB = Object.assign({Reunioes:[], Clientes:[], Registros:[]}, s ? JSON.parse(s) : demoDados()); } catch { DB = demoDados(); }
+    try { const s = localStorage.getItem('insofPrevia10'); DB = Object.assign({Reunioes:[], Clientes:[], Registros:[]}, s ? JSON.parse(s) : demoDados()); } catch { DB = demoDados(); }
     render(); return;
   }
   if (!senha || !nomeAcesso) return mostrarLogin();
@@ -803,7 +804,7 @@ async function enviar(op, aba, extra) {
       if (i >= 0 && aba === 'Projetos' && DB[aba][i].nome !== reg.nome) for (const n of ['Acoes','Reunioes']) DB[n].forEach(x => { if (x.projeto === DB[aba][i].nome) x.projeto = reg.nome; });
       if (i >= 0) DB[aba][i] = {...DB[aba][i], ...reg}; else DB[aba].push(reg);
     } else DB[aba] = DB[aba].filter(x => x[k] !== extra.chave);
-    try { localStorage.setItem('insofPrevia9', JSON.stringify(DB)); } catch {}
+    try { localStorage.setItem('insofPrevia10', JSON.stringify(DB)); } catch {}
     render(); return true;
   }
   if (!document.body.classList.contains('v2') && extra.registro) ['tipo','observacao','ata'].forEach(k => delete extra.registro[k]);
@@ -1612,7 +1613,7 @@ function acharData(s) { // devolve {data, ini, fim}
     [`\\b(${SEMN.slice(1,6).join('|')}|sabado|domingo)(?:[- ]feira)?(?:\\s+que vem)?`, m => mais((SEMN.indexOf(m[1]) - HOJE.getDay() + 7) % 7 || 7)],
     [`\\bsemana que vem\\b`, () => mais(((5 - HOJE.getDay() + 7) % 7) + (HOJE.getDay() <= 5 && HOJE.getDay() > 0 ? 7 : 0))]];
   let melhor = null;
-  for (const [p, f] of R) for (const m of s.matchAll(new RegExp(pre + '(?:' + p + ')', 'g'))) { const d = f(m); if (!d) continue; const c = {data: iso(d), ini: m.index, fim: m.index + m[0].length, ate: /^\s*ate\b/.test(m[0])};
+  for (const [p, f] of R) for (const m of s.matchAll(new RegExp(pre + '(?:' + p + ')', 'g'))) { const d = f(m); if (!d) continue; if (/\b(?:de|da|do|toda|todas as|cada)\s*$/.test(s.slice(0, m.index)) && !/^\s*ate\b/.test(m[0])) continue; const c = {data: iso(d), ini: m.index, fim: m.index + m[0].length, ate: /^\s*ate\b/.test(m[0])};
     if (!melhor || (c.ate && !melhor.ate)) melhor = c; }
   return melhor;
 }
@@ -1625,21 +1626,60 @@ function acharNome(s, nomes, curto) { // nome inteiro; senão, uma palavra que s
   const C = []; nomes.forEach(n => curto(sem(n)).forEach(w => { if (nomes.filter(o => curto(sem(o)).includes(w)).length === 1) { const i = pal(s, w); if (i >= 0) C.push({nome: n, ini: i, fim: i + w.length}); } }));
   return C.length && C.every(c => c.nome === C[0].nome) ? C.sort((a,b) => a.ini - b.ini)[0] : null;
 }
+// Só é responsável quem a frase põe para fazer. Quem apenas recebe ou é citado ("enviar para a Marta") não entra.
+function acharResp(s) {
+  const N = nomesResp(), oc = [], unico = w => N.filter(o => sem(o).split(' ').includes(w)).length === 1;
+  N.forEach(n => { const z = sem(n), W = [z, ...z.split(' ').filter(w => w.length > 2 && w !== z && unico(w))]; W.forEach(w => { const re = new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![a-z0-9])', 'g'); let m; while ((m = re.exec(s))) { const ini = m.index + m[1].length; if (!oc.some(o => ini < o.fim && ini + w.length > o.ini)) oc.push({nome:n, ini, fim:ini + w.length}); } }); });
+  const MODAL = /^\s*,?\s*(?:(?:precisa|deve|vai|tem que|tem de|ficou de|fica de|devera)(?:\s+de)?\s+)/, INI = '(?:^|\\b(?:para|pra)\\s+)(?:o\\s+|a\\s+)?$';
+  let melhor = null;
+  for (const o of oc) { const a = s.slice(o.fim), b = s.slice(0, o.ini); let m, x, p = 0, corte = null;
+    if ((m = /[,\s]*\b(?:(?:o\s+|a\s+)?responsavel(?:\s+(?:e|eh|sera|vai ser))?\s*:?|a cargo d[eoa]|fica(?:r)? com|por conta d[eoa])\s*(?:(?:o|a)\s+)?$/.exec(b))) { p = 5; corte = [m.index, o.fim]; }
+    else if ((m = MODAL.exec(a)) && (x = /(?:^|[,\s])(?:(?:o|a|que o|que a|que)\s+)?$/.exec(b))) { p = 4; corte = [x.index, o.fim + m[0].length]; }
+    else if ((x = /(?:^|[,\s])(?:pedir|pede|peca|falar|fala|dizer|diz|mandar|manda|solicitar|quero|avisar)?\s*(?:para|pra|ao|a|que)\s+(?:o\s+|a\s+)?$/.exec(b)) && /pedir|pede|peca|falar|fala|dizer|diz|mandar|manda|solicitar|que/.test(x[0]) && (m = /^\s+(?:para\s+|pra\s+)?([a-z]+)\b/.exec(a)) && (ehInf(m[1]) || FORMAS[m[1]])) { p = 4; corte = [x.index, o.fim + m[0].length - m[1].length]; }
+    else if ((x = new RegExp(INI).exec(b)) && (m = /^\s*,?\s+(?=([a-z]+)\b)/.exec(a)) && (ehInf(m[1]) || (x.index === 0 && FORMAS[m[1]]))) { p = 3; corte = [x.index, o.fim + m[0].length]; }
+    else if (/^[\s,.]*(?:$|(?:ate|para|pra|no|na|em|dia|hoje|amanha|semana)\b)/.test(a) && (x = /(?:[,\s]+com|,)\s+(?:(?:o|a)\s+)?$/.exec(b)) && x.index > 0 && !(/com/.test(x[0]) && /(?:[a-z]+(?:ar|er|ir)|reuniao|encontro|conversa|contato|visita)$/.test(b.slice(0, x.index)))) { p = 2; corte = [x.index, o.fim]; }
+    if (p && (!melhor || p > melhor.p)) melhor = {nome:o.nome, ini:o.ini, fim:o.fim, p, corte}; }
+  return melhor;
+}
 const COMUM = ['terreno','investimento','projeto','loteamento','galpao','chacara','sistema','implantacao','fazenda','predio','area'];
+// ---------- melhora o texto falado: tira a ordem ("inserir a ação..."), vícios de fala e começa pelo verbo ----------
+const VAR = 'enviar mandar ligar marcar pagar levar preparar revisar assinar entregar cobrar verificar organizar atualizar apresentar contratar comprar visitar conversar falar terminar finalizar elaborar solicitar agendar confirmar reservar buscar cadastrar levantar analisar avaliar aprovar negociar fechar assinar publicar divulgar treinar testar criar montar corrigir ajustar calcular consultar encaminhar informar avisar acompanhar iniciar trocar acertar juntar separar imprimir protocolar regularizar providenciar definir abrir concluir incluir discutir decidir'.split(' ');
+const FORMAS = {faca:'fazer',faz:'fazer',veja:'ver',ve:'ver',traga:'trazer',traz:'trazer',peca:'pedir',pede:'pedir',confira:'conferir',confere:'conferir',resolva:'resolver',resolve:'resolver',escreva:'escrever',escreve:'escrever',responda:'responder',responde:'responder',receba:'receber',recebe:'receber',venda:'vender',vende:'vender',reuna:'reunir',exija:'exigir'};
+VAR.forEach(v => { const r = v.slice(0, -2); if (v.endsWith('ar')) { FORMAS[r + 'a'] ??= v; FORMAS[(r.endsWith('c') ? r.slice(0, -1) + 'qu' : r.endsWith('g') ? r + 'u' : r) + 'e'] ??= v; } else { FORMAS[r + 'a'] ??= v; FORMAS[r + (v.endsWith('uir') ? 'i' : 'e')] ??= v; } });
+FORMAS.corrija = 'corrigir'; const SUBST = /^(?:de|do|da|dos|das|ao|aos|à|às)$/i;
+const ehInf = p => /^[a-z]{1,}(?:ar|er|ir|or)$/.test(sem(p)) && !/^(?:lugar|valor|setor|gestor|corretor|vendedor|comprador|doutor|celular|mulher|par|mar|flor|cor|melhor|maior|menor|qualquer|autor|diretor|contador|fornecedor|credor|devedor|locador|construtor|projetor|radar|bar|dolar|polar|solar|escolar|militar|particular|similar|titular|auxiliar|familiar|popular|regular|circular|parecer)$/.test(sem(p));
+const infinitivo = t => { const m = /^(\S+)(?:\s+(\S+))?/.exec(t); if (!m) return t; const v = FORMAS[sem(m[1])]; return v && !ehInf(m[1]) && !(m[2] && /a$/.test(sem(m[1])) && SUBST.test(m[2])) ? v + t.slice(m[1].length) : t; };
+const MANDA = '(?:inser(?:ir|e)|insir[ao]|inclu(?:ir|i|a|o)|cri(?:ar|a|e|o)|registr(?:ar|a|e|o)|anot(?:ar|a|e|o)|adicion(?:ar|a|e|o)|coloc(?:ar|a|o)|coloque|bot(?:ar|a|e|o)|cadastr(?:ar|a|e|o)|lan[cç](?:ar|a|e|o)|grav(?:ar|a|e|o)|ger(?:ar|a|e|o)|salv(?:ar|a|e|o)|marc(?:ar|a|o)|marque|abr(?:ir|e|a)|p[oô]r|p[oõ]e|fa[cç](?:a|o)|fazer|faz)';
+function tirarComando(txt) {
+  let t = txt.normalize('NFC').replace(/\s+/g, ' ').trim().replace(/[.!?;,\s]+$/, ''), antes;
+  t = t.replace(/(^|[\s,])(?:n[ée]|hum+|ahn+|hã+|é{2,}|por favor|por gentileza|quer dizer)(?=[\s,]|$)/gi, '$1').replace(/[\s,]+(?:t[áa](?: bom| certo)?|ok|okay|beleza|viu|entendeu|obrigad[oa]|certo|valeu)$/i, '').replace(/\s+/g, ' ').replace(/\s+,/g, ',').trim();
+  do { antes = t; t = t.replace(/^(?:ent[ãa]o|olha|bom|a[íi]|ah|oi|tipo|assim|agora|e|é|ei|sistema)[,\s]+(?=\S)/i, ''); } while (t !== antes);
+  t = t.replace(/^inser[çc][ãa]o\s+(?=(?:que|de|para|pra)\s|[:,])/i, 'inserir ação ');
+  const m = new RegExp('^(?:(?:eu\\s+)?(?:quero|queria|gostaria de|preciso|pode|poderia|vamos|d[áa] (?:para|pra)|favor)\\s+(?:que\\s+voc[êe]\\s+)?)?' + MANDA + '\\s+(?:(?:a[íi]|aqui|no sistema|na lista|pra mim|para mim)\\s+)*(?:(?:a|uma|mais|outra|nova|essa|esta|seguinte|como)\\s+)*(?:a[çc][ãa]o|tarefa|atividade|pend[êe]ncia)\\b(?:\\s+(?:nova|seguinte|no sistema))*\\s*([:,]|(?:chamada|que [ée]|com o nome(?: de)?|para|pra|de|que)(?=\\s))?\\s*', 'i').exec(t) || /^(?:(?:a|uma|nova|outra)\s+)*(?:a[çc][ãa]o|tarefa)(?:\s+nova)?\s*([:,]|[ée](?=\s))\s*/i.exec(t);
+  if (m && t.length > m[0].length) { const r = t.slice(m[0].length), p = r.split(' ')[0]; const nome = r.replace(/^(?:o|a)\s+/i, '').split(' ')[0], verbo = ehInf(p) || FORMAS[sem(p)] || /^(?:que|falta)$/i.test(p) || nomesResp().some(n => sem(n.split(' ')[0]) === sem(nome)); if (verbo || /^[:,]$/.test(m[1] || '') || (m[1] && !/^(?:de|para|pra)$/i.test(m[1]))) t = r; }
+  return t.replace(/^(?:lembr(?:ar|a|e|ete)|n[ãa]o esquec(?:er|e|a)|anot(?:ar|a|e) a[íi])\s+(?:de|para|pra|que)\s+(?=\S)/i, '');
+}
+function redigir(t) {
+  t = t.replace(/\s+/g, ' ').replace(/\s+,/g, ',').replace(/(,\s*){2,}/g, ', ').replace(/^[\s,;:]+/, '').replace(/^(?:que\s+)?(?:falta|est[áa] faltando|t[áa] faltando)\s+(?=(?:o|a|os|as)\s)/i, 'providenciar ');
+  let antes; do { antes = t; const m = /^(?:(?:a gente|n[óo]s)\s+)?(?:tem que|temos que|tem de|precisa(?:mos)?|preciso|vai|vamos|vou|deve(?:mos)?|[ée] (?:preciso|para|pra|necess[áa]rio)|quero|queria|falta|pedir (?:para|pra)|pede (?:para|pra)|pedir que|fica(?:r)? de|para|pra|que|de)\s+(?:de\s+)?(\S+)/i.exec(t); if (m && (ehInf(m[1]) || FORMAS[sem(m[1])])) t = t.slice(m[0].length - m[1].length); } while (t !== antes);
+  t = infinitivo(t.replace(/^(?:o|a)\s+(?=\S+(?:ar|er|ir)\b)/i, m => ehInf(t.split(' ')[1] || '') ? '' : m));
+  t = t.replace(/\bpra\s+(\S+)/gi, (m, p) => (ehInf(p) || /^(?:o|a|os|as|um|uma|ele|ela|eles|elas|mim|n[óo]s|voc[êe]s?|todos|todas|cada|esse|essa|este|esta|amanh[ãa]|hoje)$/i.test(p) || nomesResp().some(n => sem(n.split(' ')[0]) === sem(p)) ? 'para ' : 'para a ') + p).replace(/\bpro\b/gi, 'para o').replace(/\bpros\b/gi, 'para os').replace(/\bpras\b/gi, 'para as').replace(/\b(\p{L}{2,})(?:\s+\1\b)+/giu, '$1').replace(/\s+(?:para|at[ée]|de|do|da|no|na|em|com|e|que|o|a)$/i, '');
+  t = t.replace(/\b(insof|cnpj|cpf|pdf|iptu|ceo|itbi|crea|cno)\b/gi, x => x.toUpperCase());
+  [...nomesResp(), ...nomesProj()].forEach(n => { const i = pal(sem(t), sem(n)); if (i >= 0) t = t.slice(0, i) + n + t.slice(i + n.length); }); nomesResp().forEach(n => { const p = n.split(' ')[0], i = pal(sem(t), sem(p)); if (i >= 0) t = t.slice(0, i) + p + t.slice(i + p.length); });
+  return t.replace(/[\s,;:.]+$/, '').trim();
+}
 function entender(txt) {
-  let t = txt.normalize('NFC').replace(/\s+/g, ' ').trim().replace(/[.!]+$/, ''), s = sem(t); if (s.length !== t.length) s = t.toLowerCase();
-  const d = acharData(s), r = acharNome(s, nomesResp(), n => [n.split(' ')[0]]), p = acharNome(s, nomesProj(), n => n.split(/\W+/).filter(w => w.length > 3 && !COMUM.includes(w)));
+  let t = tirarComando(txt), s = sem(t); if (s.length !== t.length) s = t.toLowerCase();
+  const d = acharData(s), r = acharResp(s), p = acharNome(s, nomesProj(), n => n.split(/\W+/).filter(w => w.length > 3 && !COMUM.includes(w)));
   const cortes = []; if (d) cortes.push([d.ini, d.fim]);
   if (p) { const m = /(?:[,\s]*\b(?:no|do|para o|pro|na|da)\s+)(?:(?:investimento|projeto)\s+)?(?:(?:de|da|do)\s+)?(?:loteamento\s+|terreno\s+|galpao\s+|chacara\s+)?$/.exec(s.slice(0, p.ini)); if (m && (/investimento|projeto/.test(m[0]) || p.fim >= s.length - 1 || (d && d.ini >= p.fim))) cortes.push([m.index, p.fim]); }
-  if (r) { const a = s.slice(r.fim), v = /^\s*,?\s*(?:(?:precisa|deve|vai|tem que|tem de|ficou de|fica de|devera)(?:\s+de)?\s+)/.exec(a), c = /[,\s]*\b(?:responsavel(?:\s+e)?|com|a cargo de|fica com)\s+(?:(?:o|a)\s+)?$/.exec(s.slice(0, r.ini));
-    const pa = /\bpara\s+(?:o\s+|a\s+)?$/.exec(s.slice(0, r.ini)), vi = /^\s+(?=[a-z]+[aei]r\b)/.exec(a), fimV = /,\s*$/.exec(s.slice(0, r.ini));
-    if (v) cortes.push([r.ini, r.fim + v[0].length]); else if (pa && vi) cortes.push([pa.index, r.fim + vi[0].length]); else if (fimV && r.fim >= s.length - 1) cortes.push([fimV.index, r.fim]); else if (c && (r.fim >= s.length - 1 || /responsavel|cargo|fica/.test(c[0]) || (d && d.ini >= r.fim))) cortes.push([c.index, r.fim]); }
+  if (r && r.corte) cortes.push(r.corte);
   cortes.sort((a,b) => b[0] - a[0]).forEach(([i, f]) => t = t.slice(0, i) + ' ' + t.slice(f));
-  t = t.replace(/^\s*(?:registr\w+|cri\w+|anot\w+|inclu\w+|adicion\w+)\s+(?:uma?\s+)?(?:nova\s+)?a[çc][ãa]o\s*(?:para|de|:|,)?\s*/i, '').replace(/\s+/g, ' ').replace(/\s+,/g, ',').replace(/^[\s,;:oa-]*(?=\S)/, m => /[oa]/.test(m) ? m.replace(/[\s,;:-]/g, '') : '').replace(/[\s,;:]+$/, '').replace(/(,\s*){2,}/g, ', ').replace(/^(o|a) (?=(?:precisa|deve|vai)\b)/i, '').trim();
+  t = redigir(t);
   return {acao: t ? t[0].toUpperCase() + t.slice(1) : '', responsavel: r ? r.nome : '', projeto: p ? p.nome : '', prazo: d ? d.data : ''};
 }
 function mostrarRasc() {
-  $('vOk').innerHTML = ''; $('vOk').classList.add('oculto'); $('btnDesf').classList.add('oculto'); $('btnOutra').classList.add('oculto');
+  $('vOk').innerHTML = ''; $('vOk').classList.add('oculto'); $('btnDesf').classList.add('oculto'); $('btnCorr').classList.add('oculto'); $('btnOutra').classList.add('oculto');
   $('vRes').innerHTML = RAS.map((a, i) => { const falta = ['responsavel','projeto','prazo'].filter(k => !a[k]).length, sel = (k, L) => `<select data-i="${i}" data-k="${k}" class="${a[k] ? '' : 'falta'}"><option value="">Escolha…</option>${L.map(n => `<option ${n === a[k] ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
     return `<div class="rasc"><label>Ação<input data-i="${i}" data-k="acao" maxlength="300" value="${esc(a.acao)}" class="${a.acao ? '' : 'falta'}"></label><div class="g"><label>Responsável${sel('responsavel', nomesResp())}</label><label>Investimento${sel('projeto', nomesProj())}</label><label>Prazo<input type="date" data-i="${i}" data-k="prazo" value="${esc(a.prazo)}" class="${a.prazo ? '' : 'falta'}"></label></div>${falta ? '<em>Complete o que faltou.</em>' : ''}${RAS.length > 1 ? `<div class="tira"><button class="link" data-tira="${i}">Tirar esta ação</button></div>` : ''}</div>`; }).join('');
   $('btnSalvarVoz').textContent = RAS.length > 1 ? `Salvar ${RAS.length} ações` : 'Salvar ação'; $('btnSalvarVoz').classList.toggle('oculto', !RAS.length); $('vFala').classList.toggle('oculto', !!RAS.length); $('btnVozVolta').classList.toggle('oculto', !RAS.length); $('btnPreencher').classList.toggle('oculto', !!RAS.length);
@@ -1662,8 +1702,8 @@ $('btnMic').onclick = () => {
 };
 const completa = a => a.acao.trim() && a.responsavel && a.projeto && a.prazo;
 let feitas = [];
-function registrarFala() { parar(); const t = $('vTxt').value.trim(); if (!t) return toast('Fale ou escreva a ação'); const av = comandoEmail(t); if (av) return avisar(av); const cmd = comando(t); if (cmd) return executar(cmd); const a = entender(t); if (!a.projeto) a.projeto = vProj; RAS = [a];
-  const s = sem(t), varias = nomesResp().filter(n => pal(s, sem(n)) >= 0 || pal(s, sem(n.split(' ')[0])) >= 0).length > 1;
+function registrarFala() { parar(); const t = $('vTxt').value.trim(); if (!t) return toast('Fale ou escreva a ação'); const av = comandoEmail(t); if (av) return avisar(av); const cmd = comando(t); if (cmd) return executar(cmd); const a = entender(t); if (!a.projeto) a.projeto = vProj || (nomesProj().length === 1 ? nomesProj()[0] : ''); RAS = [a];
+  const s = sem(t), varias = nomesResp().some(n => [sem(n), ...sem(n).split(' ').filter(w => w.length > 2)].some(w => { const m = new RegExp('\\b(?:e|depois|tambem)\\s+(?:(?:o|a)\\s+)?' + w.replace(/[^a-z0-9 ]/g, '.') + '\\s+(precisa|deve|vai|tem que|tem de|fica|[a-z]+[aei]r)\\b').exec(s); return m; }));
   if (completa(a) && !varias) return salvarVoz(); mostrarRasc(); if (varias) $('vRes').insertAdjacentHTML('afterbegin', '<p class="small">Parece haver mais de uma pessoa ou ação nesta fala. Confira antes de salvar.</p>'); }
 // comandos com o código: "marcar a ação A30 como concluída", "reabrir a ação 12", "adiar a ação 7 para sexta"
 const VAL = {zero:0,um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,meia:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,catorze:14,quatorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100};
@@ -1703,7 +1743,7 @@ function comando(txt) {
   return {op, nums, data: op === 'prazo' ? data : null};
 }
 const VERBO = {concluir:'concluída', reabrir:'reaberta', andamento:'em andamento', cancelar:'cancelada', prazo:'com novo prazo'};
-function recado(ok, titulo, corpo) { $('vRes').innerHTML = ''; $('btnSalvarVoz').classList.add('oculto'); $('btnVozVolta').classList.add('oculto'); $('btnPreencher').classList.add('oculto'); $('vFala').classList.add('oculto'); $('btnOutra').classList.remove('oculto'); $('btnDesf').classList.toggle('oculto', !ok);
+function recado(ok, titulo, corpo) { $('vRes').innerHTML = ''; $('btnSalvarVoz').classList.add('oculto'); $('btnVozVolta').classList.add('oculto'); $('btnPreencher').classList.add('oculto'); $('vFala').classList.add('oculto'); $('btnOutra').classList.remove('oculto'); $('btnDesf').classList.toggle('oculto', !ok); $('btnCorr').classList.add('oculto');
   $('vOk').innerHTML = `<div class="feito ${ok ? '' : 'erro'}"><i>${IC(ok ? 'ok' : 'x')}</i><div><b>${titulo}</b>${corpo}</div></div>`; $('vOk').classList.remove('oculto'); }
 let voltar = [];
 async function executar(c) {
@@ -1730,10 +1770,11 @@ async function salvarVoz() {
 }
 function resultado(ok, L) {
   if (!ok) { mostrarRasc(); $('vOk').innerHTML = `<div class="feito erro"><i>${IC('x')}</i><div><b>Não deu certo</b><p>A ação não foi salva. Confira a conexão e tente de novo.</p></div></div><br>`; $('vOk').classList.remove('oculto'); return; }
-  RAS = []; mostrarRasc(); $('vFala').classList.add('oculto'); $('btnPreencher').classList.add('oculto'); $('btnDesf').classList.remove('oculto'); $('btnOutra').classList.remove('oculto');
+  RAS = []; mostrarRasc(); $('vFala').classList.add('oculto'); $('btnPreencher').classList.add('oculto'); $('btnDesf').classList.remove('oculto'); $('btnOutra').classList.remove('oculto'); $('btnCorr').classList.toggle('oculto', L.length !== 1);
   $('vOk').innerHTML = `<div class="feito"><i>${IC('ok')}</i><div><b>${L.length > 1 ? L.length + ' ações registradas' : 'Ação ' + esc(feitas[0] || '') + ' registrada'}</b>${L.map((a, i) => `<p>${L.length > 1 ? cod(feitas[i]) : ''}${esc(a.acao)}<span>${esc(a.responsavel)} · ${esc(a.projeto)} · até ${fd(a.prazo)}</span></p>`).join('')}</div></div>`; $('vOk').classList.remove('oculto');
 }
 $('btnDesf').onclick = async () => { if (voltar.length) { if (!await enviarLote(voltar)) return toast('Não consegui desfazer'); voltar = []; fechar(); return toast('Mudança desfeita'); } for (const id of feitas) if (id && !await enviar('excluir', 'Acoes', {chave: id})) return toast('Não consegui desfazer'); feitas = []; fechar(); toast('Registro desfeito'); };
+$('btnCorr').onclick = () => { const id = feitas[0]; fechar(); if (id) abrirAcao(id); };
 $('btnOutra').onclick = () => abrirVoz(vProj, vReu);
 $('btnPreencher').onclick = registrarFala; $('btnSalvarVoz').onclick = salvarVoz;
 $('btnVozVolta').onclick = () => { RAS = []; mostrarRasc(); };
