@@ -392,6 +392,8 @@ button.pri,button.pri:hover{background:var(--azul2);border-color:var(--azul2)}bu
 @media(max-width:640px){.sc{padding:16px 16px 6px;margin-bottom:14px}.lat{gap:14px}.lat{grid-template-columns:minmax(0,1fr);margin-bottom:14px}.ind{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px}.ind .in{padding:13px 16px}.ind .in:nth-child(3){border-left:0}.ind .in:nth-child(n+3){border-top:1px solid var(--bd)}.ind b{font-size:27px}.pd{grid-template-columns:minmax(0,1fr) auto}.pd .tg{grid-column:1/-1;justify-self:start;padding:2px 9px}.pd>button{align-self:center}#sino{right:-108px}.esq .iv{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}.iv .av1{grid-column:1/-1;grid-row:2}.hs{grid-template-columns:44px minmax(0,1fr);gap:0 10px}.hs .kd{grid-column:2}.hs span:last-child{grid-column:2}}
 #sino .pd p{display:block;font-size:13px;margin:2px 0 0}
 @media(min-width:641px) and (max-width:1180px){.lat{grid-template-columns:minmax(0,1fr)}.prox{grid-template-columns:minmax(0,1fr) auto}.prox>*{grid-column:1}.prox button{grid-column:2;grid-row:1/5;align-self:center;margin:0}}
+.cod{display:inline-block;margin-right:8px;padding:0 6px;border:1px solid #C9D3DF;border-radius:5px;background:#fff;color:#34455C;font-size:12.500px;font-weight:600;line-height:1.55;white-space:nowrap;font-variant-numeric:tabular-nums;text-decoration:none}.feito .cod{margin-right:6px}
+.mail>b{font-size:18px}.mail p{margin:12px 0 0;font-size:15px;line-height:1.5}.mail p span{display:block;font-size:13px;color:var(--mut)}.mail small{color:var(--mut);font-size:13px;overflow-wrap:anywhere}.mail details{margin:14px 0}.mail summary{cursor:pointer;color:var(--azul2);font-weight:600;font-size:14px}.mail iframe{width:100%;height:280px;border:1px solid var(--bd);border-radius:8px;margin-top:10px;background:#fff}.mail .pri{width:100%;min-height:48px;margin-top:4px}.mail .link{width:100%}
 </style>
 </head>
 <body>
@@ -643,7 +645,7 @@ button.pri,button.pri:hover{background:var(--azul2);border-color:var(--azul2)}bu
 <div class="modal" id="mVoz"><div class="mbox"><h3>Falar uma ação</h3>
   <div id="vFala"><div class="gv"><button class="mic" id="btnMic" aria-label="Começar a falar"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></button><div aria-live="polite"><b id="vTit"></b><span id="vSub"></span></div></div>
   <textarea id="vTxt" maxlength="2000" aria-label="Texto falado" placeholder="O que você falar aparece aqui"></textarea>
-  <p class="small" id="vEx" style="margin:10px 0 0">Exemplo: “Carlos precisa enviar a planilha até sexta, no investimento Timon.”</p>
+  <p class="small" id="vEx" style="margin:10px 0 0">Exemplo: “Carlos precisa enviar a planilha até sexta, no investimento Timon.”<br>Ou, pelo código: “marcar a ação A30 como concluída”.<br>Ou peça um e-mail: “enviar as ações atrasadas por e-mail para a equipe”.</p>
   </div>
   <div id="vOk" class="oculto" role="status"></div><div id="vRes"></div>
   <div class="macoes"><button id="btnVozVolta">Voltar</button><button id="btnDesf" class="oculto">Desfazer</button><span class="hb"><button data-fechar>Fechar</button><button class="pri" id="btnPreencher">Registrar</button><button class="pri oculto" id="btnOutra">Falar outra</button><button class="pri" id="btnSalvarVoz">Salvar ação</button></span></div></div></div>
@@ -753,7 +755,7 @@ $('lVer').onclick = () => { verSenha($('lSenha').type === 'password'); $('lSenha
 function mostrarLogin(msg) { $('telaLogin').classList.remove('oculto'); $('lErro').textContent = msg || ''; $('lSenha').value = ''; verSenha(false); $('lNome').value = nomeAcesso; setTimeout(() => $(nomeAcesso ? 'lSenha' : 'lNome').focus(), 50); }
 async function carregar() {
   if (DEMO) {
-    try { const s = localStorage.getItem('insofPrevia5'); DB = Object.assign({Reunioes:[], Clientes:[], Registros:[]}, s ? JSON.parse(s) : demoDados()); } catch { DB = demoDados(); }
+    try { const s = localStorage.getItem('insofPrevia7'); DB = Object.assign({Reunioes:[], Clientes:[], Registros:[]}, s ? JSON.parse(s) : demoDados()); } catch { DB = demoDados(); }
     render(); return;
   }
   if (!senha || !nomeAcesso) return mostrarLogin();
@@ -798,7 +800,7 @@ async function enviar(op, aba, extra) {
       if (i >= 0 && aba === 'Projetos' && DB[aba][i].nome !== reg.nome) for (const n of ['Acoes','Reunioes']) DB[n].forEach(x => { if (x.projeto === DB[aba][i].nome) x.projeto = reg.nome; });
       if (i >= 0) DB[aba][i] = {...DB[aba][i], ...reg}; else DB[aba].push(reg);
     } else DB[aba] = DB[aba].filter(x => x[k] !== extra.chave);
-    try { localStorage.setItem('insofPrevia5', JSON.stringify(DB)); } catch {}
+    try { localStorage.setItem('insofPrevia7', JSON.stringify(DB)); } catch {}
     render(); return true;
   }
   if (!document.body.classList.contains('v2') && extra.registro) ['tipo','observacao','ata'].forEach(k => delete extra.registro[k]);
@@ -884,11 +886,11 @@ function renderTabela(F) {
   $('busca').placeholder = pj ? 'Buscar em ' + pj : 'Buscar em todos os investimentos';
   if (!ver) { $('tabAcoes').innerHTML = ''; return; }
   const todas = $('aTodas').checked;
-  const L = F.filter(a => (todas || a.aberta || a.status === $('fStatus').value) && (!q || (a.acao + ' ' + a.contramedida).toLowerCase().includes(q)))
+  const L = F.filter(a => (todas || a.aberta || a.status === $('fStatus').value) && (!q || a.id.toLowerCase() === q || (a.acao + ' ' + a.contramedida).toLowerCase().includes(q)))
     .sort((a,b) => urgRank(a.urg) - urgRank(b.urg) || b.diasAtraso - a.diasAtraso || String(a.vigente || '9').localeCompare(String(b.vigente || '9')));
   $('titAcoes').innerHTML = `<span>${pj ? 'Ações: ' + esc(pj) : 'Ações encontradas'} <span class="small">${L.length}</span></span>`;
   $('tabAcoes').innerHTML = L.length ? `<table><tr><th>Ação</th><th>${pj ? 'Fase' : 'Investimento'}</th><th>Responsável</th><th>Urgência</th><th>Prazo</th><th>Situação</th></tr>` +
-    L.map(a => `<tr class="click ${a.atrasada ? 'atr' : ''}" data-acao="${esc(a.id)}"><td>${esc(a.acao)}${tagDec(a)}<br><span class="small">${esc(a.id)}${pj ? '' : ' · ' + esc(a.fase || 'sem fase')}</span></td>
+    L.map(a => `<tr class="click ${a.atrasada ? 'atr' : ''}" data-acao="${esc(a.id)}"><td>${cod(a.id)}${esc(a.acao)}${tagDec(a)}${pj ? '' : `<br><span class="small">${esc(a.fase || 'sem fase')}</span>`}</td>
       <td>${esc(pj ? a.fase || '—' : a.projeto)}</td><td>${pessoa(a.responsavel)}</td><td>${urgTag(a) || '—'}</td>
       <td>${fd(a.vigente)}${a.replanejada ? '<br><span class="small">replanejada</span>' : ''}</td><td>${stTag(a)}</td></tr>`).join('') + '</table>'
     : '<div class="vazio">Nenhuma ação encontrada.</div>';
@@ -1070,7 +1072,7 @@ function semaforo(nome) {
   return {cor:'verde', txt:'Em dia', frase: prox ? `Próxima entrega: ${prox.acao} · ${fd(prox.vigente).slice(0,5)}` : (A.length ? 'Ações em aberto sem prazo definido' : 'Sem ações em aberto')};
 }
 const ordSem = n => ({vermelho:0, amarelo:1, verde:2})[semaforo(n).cor];
-const item = (a, extra) => `<div class="li" data-acao="${esc(a.id)}">${a.urg ? `<span class="dot" style="background:${URG_COR[a.urg]}"></span>` : ''}${esc(a.acao)}<span class="small">${a.responsavel ? avatar(a.responsavel) + esc(a.responsavel) + ' · ' : ''}${extra}</span></div>`;
+const item = (a, extra) => `<div class="li" data-acao="${esc(a.id)}">${a.urg ? `<span class="dot" style="background:${URG_COR[a.urg]}"></span>` : ''}${cod(a.id)}${esc(a.acao)}<span class="small">${a.responsavel ? avatar(a.responsavel) + esc(a.responsavel) + ' · ' : ''}${extra}</span></div>`;
 const vazio = t => `<div class="vazio vz">${IC('ok')}<span>${t}</span></div>`;
 function abrirProjeto(nome) { projAtual = nome; renderProjeto(); irPara('projeto'); }
 function renderProjeto() {
@@ -1412,6 +1414,7 @@ function demoDados() { const d = n => iso(mais(n)), a = (id, acao, responsavel, 
   Reunioes:[{id:'R1',data:d(-7),hora:'16:00',assunto:'Reunião semanal',participantes:'Helena Prado, Otávio Reis, Marta Lins, Rui Campos',local:'Escritório',pauta:'1. Prazos do loteamento\n2. Contrato do galpão\n3. Sistema contratado',tratados:'Prazos do loteamento\nContrato do galpão\nSistema contratado',ata:'O projeto de drenagem do loteamento depende da resposta da prefeitura.\nO contrato do galpão está em revisão no jurídico.\nA equipe revisou o que precisa entregar para a implantação do sistema.'},{id:'R2',data:d(-14),hora:'16:00',assunto:'Reunião semanal',participantes:'Helena Prado, Marta Lins',local:'Escritório',ata:'Revisão do orçamento do galpão.'},{id:'R3',data:d(0),hora:'16:00',assunto:'Reunião semanal',participantes:'Helena Prado, Otávio Reis, Marta Lins, Rui Campos',local:'Escritório',pauta:'Entrega dos cadastros para o sistema contratado\nCalendário de janeiro'}],
   Registros:[{id:'D1',tipo:'Decisão',data:d(-7),texto:'Adiar a abertura das vendas do loteamento até sair a licença',motivo:'Risco de vender antes da aprovação',partes:'Helena Prado',projeto:L,reuniao:'R1',situacao:'Em vigor'},{id:'D2',tipo:'Acordo',data:d(-7),texto:'Proprietário do galpão aceita receber a entrada em duas parcelas',partes:'INSOF e proprietário',projeto:G,reuniao:'R1',prazo:d(12),situacao:'Em andamento'},{id:'D3',tipo:'Decisão',data:d(-14),texto:'Contratar topografia nova antes de fechar o projeto da chácara',partes:'Helena Prado, Rui Campos',projeto:C,reuniao:'R2',situacao:'Em vigor'},{id:'D4',tipo:'Acordo',data:d(-30),texto:'Corretora divulga o loteamento sem exclusividade por 60 dias',partes:'INSOF e corretora parceira',projeto:L,prazo:d(30),situacao:'Em andamento'},{id:'D5',tipo:'Acordo',data:d(-45),texto:'Vizinho libera a passagem para a sondagem do terreno',partes:'INSOF e vizinho',projeto:C,situacao:'Cumprido'}],
   Acoes:[a('A1','Escolher entre as duas propostas de topografia','Helena Prado',C,'Planejamento',-6,1,'Não iniciada',{tipo:'Decisão'}),a('A2','Aprovar a minuta do contrato do galpão','Helena Prado',G,'Planejamento',-4,3,'Não iniciada',{tipo:'Decisão'}),a('A3','Cobrar a resposta da prefeitura sobre a drenagem','Rui Campos',L,'Execução',-20,-4,'Em andamento',{reuniao:'R1',avanco_fisico:'0.5'}),a('A4','Revisar as cláusulas do contrato do galpão','Otávio Reis',G,'Execução',-7,2,'Em andamento',{reuniao:'R1',avanco_fisico:'0.6'}),a('A5','Entregar os cadastros revisados para a carga do sistema','Marta Lins',S,'Execução',-5,5,'Em andamento',{reuniao:'R1',avanco_fisico:'0.3'}),a('A6','Conferir a primeira entrega do sistema em até 5 dias úteis','Marta Lins',S,'Controle',20,27,'Não iniciada',{depende_de:'A5'}),a('A7','Definir quem aprova cada tipo de despesa','Helena Prado',S,'Planejamento',-3,6,'Não iniciada'),a('A8','Atualizar a planta do loteamento','Rui Campos',L,'Planejamento',-40,-12,'Concluída',{concluida_em:d(-13)}),a('A9','Levantar os custos da reforma do galpão','Marta Lins',G,'Planejamento',-30,-5,'Concluída',{concluida_em:d(-5)}),a('A10','Levantar a documentação da chácara','Otávio Reis',C,'Planejamento',-10,18,'Em andamento',{avanco_fisico:'0.2'})]}; }
+const cod = id => id ? `<span class="cod">${esc(id)}</span>` : '';
 async function enviarLote(itens) {
   if (DEMO) { for (const i of itens) if (!await enviar('salvar', i.aba, {registro: i.registro})) return false; return true; }
   return enviar('lote', '', {itens});
@@ -1427,21 +1430,21 @@ function renderInicio() {
   const H = iso(HOJE), P = pendencias(), D = X.filter(ehDec), A = X.filter(a => a.atrasada && !ehDec(a)), V = X.filter(a => a.aberta && !a.atrasada && !ehDec(a) && a.ate !== null && a.ate <= 7), mes = H.slice(0, 7), cm = X.filter(a => a.status === 'Concluída' && String(a.concluida_em).startsWith(mes)).length;
   const k = (n, l, s, d, c = '') => `<button class="in ${n && c}" ${d}><span>${l}</span><b>${n}</b><small>${s}</small></button>`, hj = D.filter(a => a.ate !== null && a.ate <= 1).length;
   $('hInd').innerHTML = k(D.length, 'Para decidir', hj ? pl(hj, 'vence', 'vencem') + ' até amanhã' : 'decisões em aberto', 'data-filtro="__dec"', 'am') + k(A.length, 'Atrasadas', A.length ? 'a mais antiga há ' + pl(Math.max(...A.map(a => a.diasAtraso)), 'dia', 'dias') : 'nada atrasado', 'data-filtro="__atr"', 've') + k(V.length, 'Vencem em 7 dias', pl(X.filter(a => a.aberta).length, 'ação em aberto', 'ações em aberto'), 'data-filtro="__7d"') + k(cm, 'Concluídas no mês', `${X.filter(a => a.status === 'Concluída').length} de ${X.filter(a => a.status !== 'Cancelada').length} no total`, 'data-filtro="Concluída"', 'vd');
-  $('hAten').innerHTML = P.slice(0, 6).map(i => `<div class="pd"><span class="tg ${i.cor}">${i.k}</span><div><b>${esc(i.t)}</b><p>${i.s}</p></div>${btPend(i)}</div>`).join('') || vazio('Nada pede providência agora.');
+  $('hAten').innerHTML = P.slice(0, 6).map(i => `<div class="pd"><span class="tg ${i.cor}">${i.k}</span><div><b>${cod(i.c)}${esc(i.t)}</b><p>${i.s}</p></div>${btPend(i)}</div>`).join('') || vazio('Nada pede providência agora.');
   $('hAtenQ').textContent = P.length > 6 ? `6 de ${P.length}` : '';
   const r = DB.Reunioes.filter(x => x.data >= H).sort(reuOrd)[0];
   $('hero').innerHTML = r ? `<span>Próxima reunião, ${quando(dias(HOJE, pd(r.data)))}</span><b>${esc(r.assunto)}</b><p>${[fd(r.data).slice(0, 5), r.hora, r.local].filter(Boolean).map(esc).join(' · ')}</p><p>${pl(pautaDe(r)[0][1].length, 'ponto crítico', 'pontos críticos')} na pauta</p><button data-fazer="${esc(r.id)}">Fazer reunião</button>` : `<span>Próxima reunião</span><b>Nenhuma marcada</b><button class="edit" data-novareu>Marcar reunião</button>`;
   const ini = inicioSemana(hOff), S = [...Array(7)].map((_, i) => { const d = new Date(ini); d.setDate(d.getDate() + i); return d; });
   $('hSemT').textContent = hOff ? `${fd(iso(S[0])).slice(0, 5)} a ${fd(iso(S[4])).slice(0, 5)}` : 'Esta semana';
   $('hSem').innerHTML = S.map((d, i) => { const q = iso(d), R = DB.Reunioes.filter(x => x.data === q).sort(reuOrd), Z = X.filter(a => a.aberta && a.vigente === q); if (i > 4 && !R.length && !Z.length) return '';
-    return `<div class="ds ${q === H ? 'hj' : ''}"><div class="dn">${DIAS[d.getDay()]}<b>${d.getDate()}</b></div><div class="ev">${R.map(x => `<button data-reu="${esc(x.id)}" class="reuniao"><b>${esc(x.hora || '')}</b> ${esc(x.assunto)}</button>`).join('')}${Z.map(a => `<button data-acao="${esc(a.id)}">${esc(a.acao)}</button>`).join('') || (R.length ? '' : '<span>Livre</span>')}</div></div>`; }).join('');
+    return `<div class="ds ${q === H ? 'hj' : ''}"><div class="dn">${DIAS[d.getDay()]}<b>${d.getDate()}</b></div><div class="ev">${R.map(x => `<button data-reu="${esc(x.id)}" class="reuniao"><b>${esc(x.hora || '')}</b> ${esc(x.assunto)}</button>`).join('')}${Z.map(a => `<button data-acao="${esc(a.id)}">${cod(a.id)}${esc(a.acao)}</button>`).join('') || (R.length ? '' : '<span>Livre</span>')}</div></div>`; }).join('');
   const I = [...DB.Projetos].filter(p => !['Concluído','Suspenso'].includes(p.status)).sort((a,b) => ordSem(a.nome) - ordSem(b.nome) || a.nome.localeCompare(b.nome, 'pt-BR'));
   $('hInv').innerHTML = I.map(p => { const v = blocoAgg(X.filter(a => a.projeto === p.nome)), s = semaforo(p.nome), pu = puladas(p), at = (DB.Fluxo || []).find(e => !feitasEt(p).has(e.n) && !pu.includes(e)), nd = X.filter(a => a.projeto === p.nome && ehDec(a)).length;
     return `<div class="iv" data-proj="${esc(p.nome)}" role="button" tabindex="0"><div><b>${esc(p.nome)}</b><p>${esc(p.gerente || '')}${p.etapas !== undefined && at ? ' · etapa: ' + esc(at.nome) : ''}</p></div><div class="av1">${barra(v.av, 'var(--turq)')}<span>${Math.round(v.av * 100)}%</span></div><p class="qt">${v.ab} em aberto${nd ? ' · ' + nd + ' para decidir' : ''}</p><span class="st" style="${PSIT[s.cor]}">${s.txt}</span></div>`; }).join('') || vazio('Nenhum investimento em andamento.');
-  const T = [...regs().map(x => ({d:x.data, k:x.tipo, t:x.texto, a:`data-reg="${esc(x.id)}"`})), ...DB.Reunioes.filter(x => x.data < H || linhas(x.tratados).length).map(x => ({d:x.data, k:'Reunião', t:x.assunto + ' · ver ata', a:`data-ata="${esc(x.id)}"`})), ...X.filter(a => a.status === 'Concluída' && a.concluida_em).map(a => ({d:a.concluida_em, k:'Concluída', t:a.acao, a:`data-acao="${esc(a.id)}"`}))].sort((a,b) => String(b.d).localeCompare(String(a.d))).slice(0, 7);
-  $('hHist').innerHTML = T.map(x => `<button class="hs" ${x.a}><time>${fd(x.d).slice(0, 5)}</time><span class="kd">${x.k}</span><span>${esc(x.t)}</span></button>`).join('') || vazio('Ainda não há atividade.');
+  const T = [...regs().map(x => ({d:x.data, k:x.tipo, t:x.texto, a:`data-reg="${esc(x.id)}"`})), ...DB.Reunioes.filter(x => x.data < H || linhas(x.tratados).length).map(x => ({d:x.data, k:'Reunião', t:x.assunto + ' · ver ata', a:`data-ata="${esc(x.id)}"`})), ...X.filter(a => a.status === 'Concluída' && a.concluida_em).map(a => ({d:a.concluida_em, k:'Concluída', c:a.id, t:a.acao, a:`data-acao="${esc(a.id)}"`}))].sort((a,b) => String(b.d).localeCompare(String(a.d))).slice(0, 7);
+  $('hHist').innerHTML = T.map(x => `<button class="hs" ${x.a}><time>${fd(x.d).slice(0, 5)}</time><span class="kd">${x.k}</span><span>${cod(x.c)}${esc(x.t)}</span></button>`).join('') || vazio('Ainda não há atividade.');
   const U = P.filter(x => x.n >= 40); $('sinoN').textContent = U.length || ''; $('btnSino').setAttribute('aria-label', U.length ? `Avisos: ${pl(U.length, 'ponto crítico', 'pontos críticos')}` : 'Avisos: nenhum');
-  $('sino').innerHTML = `<h3>Avisos</h3>` + (U.map(i => `<div class="pd"><div><b>${esc(i.t)}</b><p>${i.s}</p></div>${btPend(i)}</div>`).join('') || vazio('Nenhum ponto crítico.'));
+  $('sino').innerHTML = `<h3>Avisos</h3>` + (U.map(i => `<div class="pd"><div><b>${cod(i.c)}${esc(i.t)}</b><p>${i.s}</p></div>${btPend(i)}</div>`).join('') || vazio('Nenhum ponto crítico.'));
 }
 $('hAnt').onclick = () => { hOff--; renderInicio(); }; $('hProx').onclick = () => { hOff++; renderInicio(); };
 const fecharSino = () => { $('sino').classList.add('oculto'); $('btnSino').setAttribute('aria-expanded', 'false'); };
@@ -1489,7 +1492,7 @@ const feitasEt = p => new Set(String(p.etapas || '').split(',').map(Number).filt
 const puladas = p => { const F = feitasEt(p), m = Math.max(0, ...F); return (DB.Fluxo || []).filter(e => e.n < m && !F.has(e.n)); };
 function pendencias() { // tudo o que pede providência, do mais crítico ao menos
   const L = [], p = a => esc(a.responsavel || 'sem responsável') + ' · ' + esc(a.projeto), tr = a => a.trava ? ` · trava ${pl(a.trava, 'outra ação', 'outras ações')}` : '', al = t => `<span class="alerta">${t}</span>`;
-  X.filter(a => a.aberta).forEach(a => { const d = ehDec(a), b = d ? {dec:a.id} : {acao:a.id};
+  X.filter(a => a.aberta).forEach(a => { const d = ehDec(a), b = d ? {dec:a.id, c:a.id} : {acao:a.id, c:a.id};
     if (a.atrasada) L.push({t:a.acao, ...b, k:d ? 'Decidir' : 'Atrasada', cor:'ve', n:(d ? 80 : 40) + Math.min(a.diasAtraso, 30) + a.trava * 8 + (a.semContra ? 10 : 0), s:al(pl(a.diasAtraso, 'dia', 'dias') + ' de atraso') + tr(a) + ' · ' + p(a)});
     else if (d) L.push({t:a.acao, ...b, k:'Decidir', cor:'am', n:50 + (a.ate !== null && a.ate <= 3 ? 20 : 0) + a.trava * 8, s:(a.ate === null ? 'decisão sem prazo' : 'decidir ' + quando(a.ate)) + tr(a) + ' · ' + p(a)});
     else if (a.ate !== null && a.ate <= 7) L.push({t:a.acao, ...b, k:'Vence', cor:'az', n:10 + (7 - a.ate) + a.trava * 8, s:'vence ' + quando(a.ate) + tr(a) + ' · ' + p(a)}); });
@@ -1513,11 +1516,11 @@ function renderReunioes() {
   if (!r) { $('rmCorpo').innerHTML = vazio('Nenhuma reunião marcada.') + '<p><button class="pri edit" data-novareu>+ Marcar reunião</button></p>'; return; }
   const ok = new Set(linhas(r.tratados)), P = pautaDe(r), todos = new Set(P.flatMap(([, x]) => x.map(i => i.t))), fora = [...ok].filter(t => !todos.has(t)), G = regs().filter(x => x.reuniao === r.id), A = DB.Acoes.filter(a => a.reuniao === r.id);
   if (fora.length) P.push(['Já tratados', fora.map(t => ({t}))]);
-  let n = 0; const ln = i => `<div class="tp1 ${ok.has(i.t) ? 'ok' : ''}"><input type="checkbox" id="tp${++n}" data-trat="${esc(i.t)}" ${ok.has(i.t) ? 'checked' : ''}><label for="tp${n}">${esc(i.t)}${i.s ? `<span>${i.s}</span>` : ''}</label>${i.dec ? `<button class="edit" data-decidir="${esc(i.dec)}">Decidir</button>` : i.acao ? `<button data-acao="${esc(i.acao)}">Abrir</button>` : i.proj ? `<button data-proj="${esc(i.proj)}">Abrir</button>` : i.reg ? `<button data-reg="${esc(i.reg)}">Abrir</button>` : '<span></span>'}</div>`;
+  let n = 0; const ln = i => `<div class="tp1 ${ok.has(i.t) ? 'ok' : ''}"><input type="checkbox" id="tp${++n}" data-trat="${esc(i.t)}" ${ok.has(i.t) ? 'checked' : ''}><label for="tp${n}">${cod(i.c)}${esc(i.t)}${i.s ? `<span>${i.s}</span>` : ''}</label>${i.dec ? `<button class="edit" data-decidir="${esc(i.dec)}">Decidir</button>` : i.acao ? `<button data-acao="${esc(i.acao)}">Abrir</button>` : i.proj ? `<button data-proj="${esc(i.proj)}">Abrir</button>` : i.reg ? `<button data-reg="${esc(i.reg)}">Abrir</button>` : '<span></span>'}</div>`;
   $('rmCorpo').innerHTML = `<div class="rmtop"><label>Reunião<select id="rmSel">${[...L].reverse().map(x => `<option value="${esc(x.id)}" ${x.id === r.id ? 'selected' : ''}>${fd(x.data)}${x.data === H ? ' (hoje)' : ''}, ${esc(x.assunto)}</option>`).join('')}</select></label><p>${[r.hora, r.local, r.participantes].filter(Boolean).map(esc).join(' · ')}</p><button class="edit" data-reu="${esc(r.id)}">Editar</button><button class="edit" data-novareu>+ Reunião</button></div>
     <div class="rm"><div class="box pt"><h2>Pauta${r.data === H ? ' de hoje' : ' de ' + fd(r.data)}<span class="q">${ok.size} de ${n || [...todos].length + fora.length} tratados</span></h2><p class="small" style="margin:-6px 0 14px">Montada pelo sistema a partir do que está pendente.</p>${P.filter(([, x]) => x.length).map(([t, x]) => `<h3 class="${t === 'Mais críticos' ? 'crit' : ''}">${t}</h3>${x.map(ln).join('')}`).join('') || vazio('Nenhum assunto na pauta.')}<div class="maisp edit"><input id="rmNovo" maxlength="200" placeholder="Incluir assunto (opcional)" aria-label="Incluir outro assunto"><button id="rmInc">Incluir</button></div></div>
     <div class="dir"><div class="box"><h2>Decisões e acordos<button class="edit" data-novoreg>+ Registrar</button></h2>${G.map(x => `<div class="li" data-reg="${esc(x.id)}">${esc(x.texto)}<span class="small">${esc(x.tipo)}${x.prazo ? ' · prazo ' + fd(x.prazo) : ''}</span></div>`).join('') || '<p class="small">Nada registrado nesta reunião.</p>'}</div>
-    <div class="box"><h2>Ações definidas<button class="edit" data-falar>${IC('mic')}Falar ação</button></h2>${A.map(a => `<div class="li" data-acao="${esc(a.id)}">${esc(a.acao)}<span class="small">${esc(a.responsavel)} · até ${fd(a.novo_prazo || a.prazo)}</span></div>`).join('') || '<p class="small">Nenhuma ação definida nesta reunião.</p>'}</div>
+    <div class="box"><h2>Ações definidas<button class="edit" data-falar>${IC('mic')}Falar ação</button></h2>${A.map(a => `<div class="li" data-acao="${esc(a.id)}">${cod(a.id)}${esc(a.acao)}<span class="small">${esc(a.responsavel)} · até ${fd(a.novo_prazo || a.prazo)}</span></div>`).join('') || '<p class="small">Nenhuma ação definida nesta reunião.</p>'}</div>
     <div class="box"><h2>Anotações</h2><textarea id="rmNotas" maxlength="30000" aria-label="Anotações" placeholder="O que foi conversado. Você também pode colar aqui o resumo do Plaud.">${esc(r.ata || '')}</textarea></div>
     <button class="pri gera" data-gerar>${IC('doc')}Gerar ata da reunião</button></div></div>`;
   const grava = async x => enviar('salvar', 'Reunioes', {registro: {id:r.id, ata:r.ata || '', ...x}});
@@ -1535,7 +1538,7 @@ function abrirAta(id) {
   $('papel').innerHTML = `<div class="fl"><header><img src="logo-insof.svg" alt="INSOF Investimentos Sofisticados"></header><h1>Ata de reunião</h1><p class="ex">Rascunho para conferência dos participantes</p>
     <dl><dt>Assunto</dt><dd>${esc(r.assunto)}</dd><dt>Data e hora</dt><dd>${fd(r.data)}${r.hora ? ', ' + esc(r.hora) : ''}</dd><dt>Local</dt><dd>${esc(r.local || 'A confirmar')}</dd><dt>Participantes</dt><dd>${esc(P.join(', ') || 'A confirmar')}</dd></dl>
     <h3>Assuntos tratados</h3>${linhas(r.tratados || r.pauta).length ? `<ul>${linhas(r.tratados || r.pauta).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${r.ata ? `<p style="margin-top:8px">${esc(r.ata)}</p>` : ''}<h3>Decisões</h3>${ul('Decisão')}<h3>Acordos</h3>${ul('Acordo')}
-    <h3>Ações definidas</h3>${A.length ? `<table><tr><th>Ação</th><th>Responsável</th><th>Prazo</th></tr>${A.map(a => `<tr><td>${esc(a.acao)}</td><td>${esc(a.responsavel)}</td><td>${fd(a.novo_prazo || a.prazo)}</td></tr>`).join('')}</table>` : '<p>Nenhuma ação definida.</p>'}
+    <h3>Ações definidas</h3>${A.length ? `<table><tr><th>Ação</th><th>Responsável</th><th>Prazo</th></tr>${A.map(a => `<tr><td>${esc(a.id)}. ${esc(a.acao)}</td><td>${esc(a.responsavel)}</td><td>${fd(a.novo_prazo || a.prazo)}</td></tr>`).join('')}</table>` : '<p>Nenhuma ação definida.</p>'}
     <div class="as">${P.map(n => `<div>${esc(n)}</div>`).join('')}</div><footer>INVESTIMENTOS SOFISTICADOS</footer></div>`;
   $('mAta').classList.add('on'); $('papel').scrollTop = 0;
 }
@@ -1559,7 +1562,7 @@ async function pdfAta(id) {
   tit('Decisões'); dec.length ? lista(dec.map(com)) : nada('Nenhuma decisão registrada.'); tit('Acordos'); aco.length ? lista(aco.map(com)) : nada('Nenhum acordo registrado.');
   tit('Ações definidas');
   if (!A.length) nada('Nenhuma ação definida.'); else { const cab = () => { est(10.5, 'bold', AZ); d.text('Ação', E, y + 4); d.text('Responsável', 118, y + 4); d.text('Prazo', D, y + 4, {align: 'right'}); y += 6; d.setDrawColor(...AZ); d.line(E, y, D, y); y += 1; }; cab();
-    A.forEach(a => { est(10.5); const L = d.splitTextToSize(lim(a.acao), 92), Q = d.splitTextToSize(lim(a.responsavel), 44), h = Math.max(L.length, Q.length) * 5.1 + 3; if (y + h > PE) { nova(); cab(); est(10.5); } est(10.5); d.text(L, E, y + 4.5, {lineHeightFactor: 1.37}); d.text(Q, 118, y + 4.5, {lineHeightFactor: 1.37}); d.text(fd(a.novo_prazo || a.prazo), D, y + 4.5, {align: 'right'}); y += h; d.setDrawColor(185, 199, 214); d.line(E, y, D, y); }); }
+    A.forEach(a => { est(10.5); const L = d.splitTextToSize(lim(a.id + '. ' + a.acao), 92), Q = d.splitTextToSize(lim(a.responsavel), 44), h = Math.max(L.length, Q.length) * 5.1 + 3; if (y + h > PE) { nova(); cab(); est(10.5); } est(10.5); d.text(L, E, y + 4.5, {lineHeightFactor: 1.37}); d.text(Q, 118, y + 4.5, {lineHeightFactor: 1.37}); d.text(fd(a.novo_prazo || a.prazo), D, y + 4.5, {align: 'right'}); y += h; d.setDrawColor(185, 199, 214); d.line(E, y, D, y); }); }
   if (P.length) { // assinaturas sempre juntas; se faltar espaço, até 4 por linha
     y += 6; let c = 2, alt = q => Math.ceil(P.length / q) * 24; if (y + alt(2) > PE + 5 && P.length > 2) c = Math.min(4, P.length);
     if (y + alt(c) > PE + 5) { nova(); c = 2; par(`Assinaturas da ata de ${fd(r.data)}, ${r.assunto}`); }
@@ -1626,8 +1629,8 @@ $('vRes').addEventListener('input', e => { const {i, k} = e.target.dataset; if (
 $('vRes').addEventListener('click', e => { const b = e.target.closest('[data-tira]'); if (b) { RAS.splice(+b.dataset.tira, 1); mostrarRasc(); } });
 const dizer = (a, b) => { $('vTit').textContent = a; $('vSub').textContent = b; };
 let vProj = '', vReu = '';
-function abrirVoz(proj, reu) { vProj = proj || ''; vReu = reu || ''; RAS = []; $('vTxt').value = ''; mostrarRasc(); $('btnMic').classList.toggle('oculto', !SR);
-  if (SR) dizer('Toque e fale', 'Diga a ação, quem faz, o investimento e o prazo. Ela já fica registrada.'); else dizer('Use o microfone do teclado', 'Toque no campo abaixo e fale pelo teclado do celular.');
+function abrirVoz(proj, reu) { voltar = []; vProj = proj || ''; vReu = reu || ''; RAS = []; $('vTxt').value = ''; mostrarRasc(); $('btnMic').classList.toggle('oculto', !SR);
+  if (SR) dizer('Toque e fale', 'Diga uma ação nova, mude uma pelo código ou peça um e-mail.'); else dizer('Use o microfone do teclado', 'Toque no campo abaixo e fale pelo teclado do celular.');
   $('mVoz').classList.add('on'); atualizarModo(); }
 function parar() { if (rec) { const r = rec; rec = null; try { r.stop(); } catch {} } $('btnMic').classList.remove('on'); $('btnMic').setAttribute('aria-label', 'Começar a falar'); }
 $('btnMic').onclick = () => {
@@ -1640,22 +1643,78 @@ $('btnMic').onclick = () => {
 };
 const completa = a => a.acao.trim() && a.responsavel && a.projeto && a.prazo;
 let feitas = [];
-function registrarFala() { parar(); const t = $('vTxt').value.trim(); if (!t) return toast('Fale ou escreva a ação'); const a = entender(t); if (!a.projeto) a.projeto = vProj; RAS = [a];
+function registrarFala() { parar(); const t = $('vTxt').value.trim(); if (!t) return toast('Fale ou escreva a ação'); const av = comandoEmail(t); if (av) return avisar(av); const cmd = comando(t); if (cmd) return executar(cmd); const a = entender(t); if (!a.projeto) a.projeto = vProj; RAS = [a];
   const s = sem(t), varias = nomesResp().filter(n => pal(s, sem(n)) >= 0 || pal(s, sem(n.split(' ')[0])) >= 0).length > 1;
   if (completa(a) && !varias) return salvarVoz(); mostrarRasc(); if (varias) $('vRes').insertAdjacentHTML('afterbegin', '<p class="small">Parece haver mais de uma pessoa ou ação nesta fala. Confira antes de salvar.</p>'); }
+// comandos com o código: "marcar a ação A30 como concluída", "reabrir a ação 12", "adiar a ação 7 para sexta"
+const VAL = {zero:0,um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,meia:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,catorze:14,quatorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100};
+const numeros = s => { const w = Object.keys(VAL).join('|'); return s.replace(new RegExp(`\\b(?:(cento) e )?(?:(vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa) e (um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove)|(${w}))\\b`, 'g'), (m, c, d, u, x) => (c ? 100 : 0) + (d ? VAL[d] + VAL[u] : VAL[x])); };
+function comandoEmail(txt) { // "enviar e-mail com as ações atrasadas para todos", "lembrar a equipe da reunião semanal"
+  const s = sem(txt.normalize('NFC')).replace(/[.!?]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(?:por favor|pode|favor|quero|preciso)\s+/, '');
+  if (!/^(envi|mand|dispar|avis|lembr|cobr)[a-z]*\b/.test(s) || /\bresponsavel\b|\bate (?:o )?(?:dia|amanha|hoje|segunda|terca|quarta|quinta|sexta|sabado|domingo|\d)/.test(s)) return null;
+  const mail = /\be ?-?mails?\b|\bimeio\b|\bemails?\b|\baviso|\blembrete/.test(s), v = /^(avis|lembr|cobr)/.test(s), todos = /\b(todos|todas|todo mundo|equipe|time|pessoal|participantes|turma)\b/.test(s), quem = nomesResp().filter(n => pal(s, sem(n)) >= 0 || (pal(s, sem(n.split(' ')[0])) >= 0 && nomesResp().filter(o => sem(o.split(' ')[0]) === sem(n.split(' ')[0])).length === 1));
+  if (!mail && !(v && (todos || quem.length))) return null;
+  const tipo = /\batras|\bvencid|\bfora do prazo/.test(s) ? 'atrasadas' : /\breuniao\b/.test(s) && (v || todos || quem.length || /\blembr|\baviso/.test(s)) ? 'reuniao' : ''; if (!tipo) return null;
+  return {tipo, para: todos ? (/\bparticipantes\b/.test(s) ? 'participantes' : 'todos') : quem.length ? quem : tipo === 'reuniao' ? 'participantes' : 'todos', semanal: /\bsemanal\b/.test(s)};
+}
+async function pedirAviso(c, mandar) {
+  if (DEMO) { const R = DB.Responsaveis.filter(p => !Array.isArray(c.para) || c.para.includes(p.nome)), A = X.filter(a => a.atrasada), r = DB.Reunioes.filter(x => x.data >= iso(HOJE)).sort(reuOrd)[0];
+    if (c.tipo === 'atrasadas' && !A.length) throw new Error('Não há ações atrasadas. Nenhum e-mail foi enviado.'); if (c.tipo === 'reuniao' && !r) throw new Error('Não há reunião marcada.'); if (mandar) return {ok:true, demo:true, enviados:R.length, falhas:[]};
+    return {ok:true, assunto:c.tipo === 'reuniao' ? `Lembrete: ${r.assunto}, ${fd(r.data)} às ${r.hora}` : 'Ações atrasadas: ' + A.length, destinatarios:R, sem_email:[], ultimo:'', html:`<div style="font:15px/1.5 Arial;color:#17243B;padding:12px"><b>${c.tipo === 'reuniao' ? esc(r.assunto) + ', ' + fd(r.data) + ', ' + esc(r.hora) + ', ' + esc(r.local) : 'Ações atrasadas'}</b>${A.map(a => `<p>${esc(a.id)}. ${esc(a.acao)}<br><small>${esc(a.responsavel)}, prazo ${fd(a.vigente)}</small></p>`).join('')}</div>`}; }
+  const j = await (await fetch(API_URL, {method:'POST', body: JSON.stringify({op:'aviso', senha, tipo:c.tipo, para:c.para, semanal:c.semanal, enviar:mandar})})).json();
+  if (!j.ok) throw new Error(/Aba inválida/.test(j.erro) ? 'Falta atualizar o script da planilha para enviar avisos.' : j.erro); return j;
+}
+async function avisar(c) { // e-mail não tem como desfazer: mostra quem recebe e só envia com um toque
+  const dita = $('vTxt').value.trim(); espera('Preparando o e-mail…'); let j;
+  try { j = await pedirAviso(c, false); } catch (e) { espera(''); return recado(false, 'E-mail não enviado', `<p>${esc(e.message)}</p><p><span>Entendi: “${esc(dita)}”</span></p>`); } espera('');
+  const D = j.destinatarios; recado(false, '', '');
+  $('vOk').innerHTML = `<div class="mail"><b>${D.length ? 'Conferir e enviar' : 'Ninguém para receber'}</b><p><span>Assunto</span>${esc(j.assunto)}</p><p><span>Vai receber</span>${D.map(d => `${esc(d.nome)} <small>${esc(d.email)}</small>`).join('<br>') || 'Ninguém tem e-mail cadastrado.'}</p>${j.sem_email.length ? `<p class="av2">Sem e-mail, não vai receber: ${j.sem_email.map(esc).join(', ')}. Cadastre em Configurações.</p>` : ''}${j.ultimo ? `<p class="av2">Este aviso já foi enviado em ${esc(j.ultimo)}.</p>` : ''}<details><summary>Ver o e-mail</summary><iframe title="Prévia do e-mail" sandbox=""></iframe></details>${D.length ? `<button class="pri" id="btnMandar">Enviar para ${pl(D.length, 'pessoa', 'pessoas')}</button>` : ''}<button class="link" id="btnNaoEra">Não era isso, registrar como ação</button></div>`;
+  $('vOk').querySelector('iframe').srcdoc = j.html; $('btnOutra').classList.add('oculto');
+  $('btnNaoEra').onclick = () => { $('vOk').innerHTML = ''; const a = entender(dita); if (!a.projeto) a.projeto = vProj; RAS = [a]; mostrarRasc(); };
+  if (D.length) $('btnMandar').onclick = async () => { if (ocupado) return; espera('Enviando o e-mail…'); try { const r = await pedirAviso(c, true); recado(true, r.demo ? 'Prévia: nenhum e-mail saiu' : 'E-mail enviado', `<p>${r.demo ? 'No sistema, iria para' : 'Para'} ${pl(r.enviados, 'pessoa', 'pessoas')}.${r.falhas.length ? ' Não consegui enviar para: ' + esc(r.falhas.join(', ')) + '.' : ''}</p>`); $('btnDesf').classList.add('oculto'); } catch (e) { recado(false, 'Não consegui confirmar o envio', `<p>${esc(e.message)}</p><p>Confira a caixa de saída antes de tentar de novo.</p>`); } finally { espera(''); } };
+}
+function comando(txt) {
+  const s = sem(txt.normalize('NFC')).replace(/[.,!?]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(?:por favor|pode|favor|quero|preciso)\s+/, '');
+  const v = /^(marc|conclu|finaliz|encerr|termin|reabr|adi(?:a|e)|prorrog|mud|alter|pass|cancel|inici|coloc|bot)[a-z]*\b/.exec(s); if (!v) return null;
+  const alvo = numeros(s.slice(v[0].length)), m = /^\s*(?:(?:o\s+)?(?:novo\s+)?prazo\s+(?:da|das|de)\s+|(?:a|as|o|os)\s+)?(?:acao|acoes|codigo|tarefa|tarefas|item|itens)\s+(?:numero\s+|codigo\s+|de\s+codigo\s+)?((?:(?:[ai]|ha|ah)\s*-?\s*)?\d{1,4}(?:\s*(?:e|,|\s)\s*(?:a\s+acao\s+)?(?:[ai]\s*-?\s*)?\d{1,4}(?!\s*(?:de|dias|\/)))*)/.exec(alvo) || /^\s*(?:o\s+prazo\s+(?:da|de)\s+)?(?:a\s+|o\s+)?([ai]\s*-?\s*\d{1,4})\b/.exec(alvo);
+  if (!m) return null;
+  const nums = [...new Set((m[1].match(/\d+/g) || []).map(Number))], resto = alvo.slice(m.index + m[0].length), k = v[1];
+  const data = acharData(sem(txt.normalize('NFC')).slice(0).replace(/.*?\b(?=(?:para|pra|ate)\b)/, ''));
+  let op = /^(adi|prorrog)/.test(k) || /\bprazo\b/.test(s) ? 'prazo' : /\bcancel/.test(s) ? 'cancelar' : /^reabr/.test(k) || /\breabert/.test(resto) ? 'reabrir' : /\bem andamento\b|\biniciad/.test(resto) || /^inici/.test(k) ? 'andamento' : /^(conclu|finaliz|encerr|termin)/.test(k) || /\b(conclu|finaliz|feit|pront|terminad|encerrad|resolvid)/.test(resto) ? 'concluir' : '';
+  return {op, nums, data: op === 'prazo' ? data : null};
+}
+const VERBO = {concluir:'concluída', reabrir:'reaberta', andamento:'em andamento', cancelar:'cancelada', prazo:'com novo prazo'};
+function recado(ok, titulo, corpo) { $('vRes').innerHTML = ''; $('btnSalvarVoz').classList.add('oculto'); $('btnVozVolta').classList.add('oculto'); $('btnPreencher').classList.add('oculto'); $('vFala').classList.add('oculto'); $('btnOutra').classList.remove('oculto'); $('btnDesf').classList.toggle('oculto', !ok);
+  $('vOk').innerHTML = `<div class="feito ${ok ? '' : 'erro'}"><i>${IC(ok ? 'ok' : 'x')}</i><div><b>${titulo}</b>${corpo}</div></div>`; $('vOk').classList.remove('oculto'); }
+let voltar = [];
+async function executar(c) {
+  const L = c.nums.map(n => X.find(a => +(/\d+$/.exec(a.id) || [0])[0] === n)), falta = c.nums.filter((n, i) => !L[i]), dita = `<p><span>Entendi: “${esc($('vTxt').value.trim())}”</span></p>`;
+  if (falta.length) return recado(false, falta.length > 1 ? `Não encontrei as ações ${falta.map(n => 'A' + n).join(', ')}` : `Não encontrei a ação A${falta[0]}`, '<p>Nada foi alterado. Confira o código e fale de novo.</p>' + dita);
+  if (!c.op) return recado(false, 'Faltou dizer o que fazer', `<p>Diga, por exemplo: “marcar a ação ${c.nums[0]} como concluída”.</p>` + dita);
+  if (c.op === 'prazo' && !c.data) return recado(false, 'Faltou o novo prazo', `<p>Diga, por exemplo: “adiar a ação ${c.nums[0]} para sexta”.</p>` + dita);
+  const dec = c.op === 'concluir' && L.find(ehDec); if (dec && L.length === 1) { const r = vReu; fechar(); toast(`A ${dec.id} é uma decisão. Escreva o que foi decidido.`); return abrirReg('', {tipo:'Decisão', projeto:dec.projeto, acao:dec.id, partes:dec.responsavel, motivo:dec.acao, reuniao:r}); }
+  if (dec) return recado(false, `A ${esc(dec.id)} é uma decisão`, '<p>Nada foi alterado. Use o botão Decidir para registrar o que foi decidido.</p>' + dita);
+  const novo = {concluir:() => ({status:'Concluída', concluida_em:iso(HOJE), avanco_fisico:'1'}), reabrir:() => ({status:'Em andamento', concluida_em:'', avanco_fisico:'0'}), andamento:() => ({status:'Em andamento', concluida_em:''}), cancelar:() => ({status:'Cancelada', concluida_em:''}), prazo:a => a.prazo ? {novo_prazo:c.data.data} : {prazo:c.data.data}}[c.op];
+  const muda = L.map(a => ({a, n:novo(a)})).filter(({a, n}) => Object.keys(n).some(k => k !== 'concluida_em' && k !== 'avanco_fisico' && String(a[k] || '') !== n[k]));
+  if (!muda.length) return recado(false, L.length > 1 ? 'Nada para mudar' : `A ${esc(L[0].id)} já está ${VERBO[c.op]}`, L.map(a => `<p>${esc(a.acao)}</p>`).join(''));
+  const antes = muda.map(({a, n}) => { const o = DB.Acoes.find(x => x.id === a.id); return {aba:'Acoes', registro:Object.assign({id:a.id}, ...Object.keys(n).map(k => ({[k]:o[k] ?? ''})))}; });
+  if (!await enviarLote(muda.map(({a, n}) => ({aba:'Acoes', registro:{id:a.id, ...n}})))) return recado(false, 'Não deu certo', '<p>A mudança não foi salva. Confira a conexão e tente de novo.</p>');
+  feitas = []; voltar = antes;
+  recado(true, muda.length > 1 ? `${muda.length} ações: ${VERBO[c.op].replace(/a$/, 'as')}` : `Ação ${esc(muda[0].a.id)} ${VERBO[c.op]}`, muda.map(({a}) => `<p>${muda.length > 1 ? cod(a.id) : ''}${esc(a.acao)}<span>${esc(a.responsavel)} · ${esc(a.projeto)}${c.op === 'prazo' ? ' · até ' + fd(c.data.data) : ''}</span></p>`).join(''));
+}
 async function salvarVoz() {
   for (const a of RAS) { if (!a.acao.trim()) return toast('Escreva a ação'); if (!a.responsavel) return toast('Escolha o responsável'); if (!a.projeto) return toast('Escolha o investimento'); if (!a.prazo) return toast('Escolha o prazo'); }
   const L = [...RAS], antes = new Set(DB.Acoes.map(x => x.id));
   if (!await enviarLote(L.map(a => ({aba:'Acoes', registro:{id:'', acao:a.acao.trim(), responsavel:a.responsavel, projeto:a.projeto, fase:'Execução', inicio:iso(HOJE) <= a.prazo ? iso(HOJE) : a.prazo, prazo:a.prazo, status:'Não iniciada', avanco_fisico:'0', tipo:'Tarefa', reuniao:vReu}})))) return resultado(false);
-  feitas = DB.Acoes.filter(x => !antes.has(x.id)).map(x => x.id);
+  voltar = []; feitas = DB.Acoes.filter(x => !antes.has(x.id)).map(x => x.id);
   resultado(true, L);
 }
 function resultado(ok, L) {
   if (!ok) { mostrarRasc(); $('vOk').innerHTML = `<div class="feito erro"><i>${IC('x')}</i><div><b>Não deu certo</b><p>A ação não foi salva. Confira a conexão e tente de novo.</p></div></div><br>`; $('vOk').classList.remove('oculto'); return; }
   RAS = []; mostrarRasc(); $('vFala').classList.add('oculto'); $('btnPreencher').classList.add('oculto'); $('btnDesf').classList.remove('oculto'); $('btnOutra').classList.remove('oculto');
-  $('vOk').innerHTML = `<div class="feito"><i>${IC('ok')}</i><div><b>${L.length > 1 ? L.length + ' ações registradas' : 'Ação registrada'}</b>${L.map(a => `<p>${esc(a.acao)}<span>${esc(a.responsavel)} · ${esc(a.projeto)} · até ${fd(a.prazo)}</span></p>`).join('')}</div></div>`; $('vOk').classList.remove('oculto');
+  $('vOk').innerHTML = `<div class="feito"><i>${IC('ok')}</i><div><b>${L.length > 1 ? L.length + ' ações registradas' : 'Ação ' + esc(feitas[0] || '') + ' registrada'}</b>${L.map((a, i) => `<p>${L.length > 1 ? cod(feitas[i]) : ''}${esc(a.acao)}<span>${esc(a.responsavel)} · ${esc(a.projeto)} · até ${fd(a.prazo)}</span></p>`).join('')}</div></div>`; $('vOk').classList.remove('oculto');
 }
-$('btnDesf').onclick = async () => { for (const id of feitas) if (id && !await enviar('excluir', 'Acoes', {chave: id})) return toast('Não consegui desfazer'); feitas = []; fechar(); toast('Registro desfeito'); };
+$('btnDesf').onclick = async () => { if (voltar.length) { if (!await enviarLote(voltar)) return toast('Não consegui desfazer'); voltar = []; fechar(); return toast('Mudança desfeita'); } for (const id of feitas) if (id && !await enviar('excluir', 'Acoes', {chave: id})) return toast('Não consegui desfazer'); feitas = []; fechar(); toast('Registro desfeito'); };
 $('btnOutra').onclick = () => abrirVoz(vProj, vReu);
 $('btnPreencher').onclick = registrarFala; $('btnSalvarVoz').onclick = salvarVoz;
 $('btnVozVolta').onclick = () => { RAS = []; mostrarRasc(); };
