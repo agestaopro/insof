@@ -360,6 +360,9 @@ body{font-family:Inter,system-ui,sans-serif}.topo h1,.cab h2,.box h2,.pc h3,.rto
 .feito{display:flex;gap:16px;align-items:flex-start}.feito i{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#E2F3EE;color:#17604D}.feito i .ic{width:26px;height:26px}.feito.erro i{background:#FBE9E7;color:#8F1D16}.feito b{font-size:18px}.feito p{margin:6px 0 0;font-size:15px}.feito p span{display:block;font-size:14px;color:var(--mut)}
 @media(max-width:860px){.rm{grid-template-columns:minmax(0,1fr)}.rmtop label{flex:1 1 100%}.rmtop p{padding:0}.papel .fl{padding:22px 18px}.papel header img{height:66px}.papel .fl::before{width:460px;height:460px;left:-150px}}
 .pt h3.crit{color:var(--atr)}.et{flex-direction:row;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd);font-size:15px;color:var(--tx);cursor:pointer}.et:last-child{border:0}.et input{min-width:0;width:20px;height:20px;flex:none}.et span{flex:1}.et.ok span{color:var(--mut)}.et b{font-size:13px;color:var(--azul2)}.et b.alerta{color:var(--atr)}
+
+.verbos{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.verbos .small{flex:1 0 100%}
+.mailat{margin:-4px 0 10px}
 /* ===== acabamento: menos caixas, tipografia única, menu claro ===== */
 :root{--azul:#17243B;--azul2:#1763A6;--turq:#1D7ABC;--pri:#1763A6;--hd:#17243B;--bg:#F4F6FA;--bd:#E2E7EF;--tx:#17243B;--mut:#5A6778;--bege:#E8EDF4;--bege2:#F4F6FA;--bege3:#F8FAFC;--claro:#E3EFF8;--verde:#2E9E78;--ok:#1C7A5B;--r:10px;--lado:236px}
 body,.topo h1,.cab h2,.box h2,.pc h3,.rtopo h2,.ptopo h2,.mbox h3,.secao,.impl-topo h2,.impl .txt b,.lbox h2,.kp .n,.pc .linha b{font-family:Inter,system-ui,sans-serif!important}
@@ -493,6 +496,7 @@ button.pri,button.pri:hover{background:var(--azul2);border-color:var(--azul2)}bu
   <section id="t-acoes" class="oculto">
     <div class="apj" id="projCards"></div>
     <div class="barra"><div class="lupa"><svg class="ic" aria-hidden="true"><use href="#i-lupa"/></svg><input id="busca" type="search" placeholder="Buscar em todos os assuntos" aria-label="Buscar ação"></div><label id="lbTodas"><input type="checkbox" id="aTodas" style="min-width:auto"> Incluir concluídas</label><button id="btnFiltrar" aria-expanded="true"><svg class="ic" aria-hidden="true"><use href="#i-filtro"/></svg>Filtros</button><button class="pri edit" id="btnNovaAcao">+ Nova ação</button></div>
+    <p class="mailat"><button class="link edit" data-mail="atrasadas">Enviar as atrasadas por e-mail</button></p>
     <div class="filtros" id="filtros">
       <label>Situação<select id="fStatus"></select></label><label>Urgência<select id="fUrg"></select></label><label>Fase<select id="fFase"></select></label><label>Responsável<select id="fResp"></select></label><select id="fProj" class="oculto" aria-hidden="true" tabindex="-1"></select>
       <button id="btnLimpar" style="align-self:end">Limpar</button>
@@ -646,7 +650,7 @@ button.pri,button.pri:hover{background:var(--azul2);border-color:var(--azul2)}bu
 <div class="modal" id="mVoz"><div class="mbox"><h3>Falar uma ação</h3>
   <div id="vFala"><div class="gv"><button class="mic" id="btnMic" aria-label="Começar a falar"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></button><div aria-live="polite"><b id="vTit"></b><span id="vSub"></span></div></div>
   <textarea id="vTxt" maxlength="2000" aria-label="Texto falado" placeholder="O que você falar aparece aqui"></textarea>
-  <p class="small" id="vEx" style="margin:10px 0 0">Exemplo: “Carlos precisa enviar a planilha até sexta, no assunto Timon.”<br>Ou, pelo código: “marcar a ação A30 como concluída”.<br>Ou peça um e-mail: “enviar as ações atrasadas por e-mail para a equipe”.</p>
+  <p class="small" id="vEx" style="margin:10px 0 0">Exemplo: “Carlos precisa enviar a planilha até sexta, no assunto Timon.”<br>Ou, pelo código: “marcar a ação A30 como concluída”.</p>
   </div>
   <div id="vOk" class="oculto" role="status"></div><div id="vRes"></div>
   <div class="macoes"><button id="btnVozVolta">Voltar</button><button id="btnDesf" class="oculto">Desfazer</button><button id="btnCorr" class="oculto">Corrigir</button><span class="hb"><button data-fechar>Fechar</button><button class="pri" id="btnPreencher">Registrar</button><button class="pri oculto" id="btnOutra">Falar outra</button><button class="pri" id="btnSalvarVoz">Salvar ação</button></span></div></div></div>
@@ -1083,7 +1087,7 @@ function renderProjeto() {
   const di = pd(p.inicio), df = pd(p.fim);
   const tempo = di && df && df > di ? Math.max(0, Math.min(1, dias(di, HOJE) / dias(di, df))) : null;
   $('pTopo').innerHTML = `<h2><span class="sem ${s.cor}"></span>${esc(p.nome)} <span class="small">${esc(p.status || '')}${p.gerente ? ' · ' + esc(p.gerente) : ''}</span>
-      <span style="flex:1"></span><button class="edit" data-proj-edit="${esc(p.id || '')}">Editar assunto</button><button class="pri edit" id="btnAcaoProj">+ Nova ação</button></h2>
+      <span style="flex:1"></span><button data-relproj>Gerar relatório</button><button class="edit" data-proj-edit="${esc(p.id || '')}">Editar assunto</button><button class="pri edit" id="btnAcaoProj">+ Nova ação</button></h2>
     <div class="lin2"><span>Executado</span>${barra(v.av, 'var(--turq)')}<b>${Math.round(v.av*100)}%</b></div>
     ${tempo !== null ? `<div class="lin2"><span>Prazo decorrido</span>${barra(tempo, 'var(--ini)')}<b>${Math.round(tempo*100)}%</b></div>` : ''}
     <div class="small" style="margin-top:8px">${v.c} de ${v.t} ações concluídas${di ? ` · ${fd(p.inicio)} a ${fd(p.fim)}` : ''}</div>`;
@@ -1140,34 +1144,7 @@ document.addEventListener('keydown', e => { if ($('t-reuniao').classList.contain
   if (e.key === 'ArrowRight') $('rProx').click(); if (e.key === 'ArrowLeft') $('rAnt').click(); });
 $('btnVoltar').onclick = () => irPara('projetos');
 // ---------- relatório ----------
-$('btnRelatorio').onclick = () => {
-  const emp = cfg('empresa') || 'Empresa', logo = (/insof\/logo\.png/.test(cfg('logo_url')) ? '' : cfg('logo_url')) || new URL('logo-insof.svg', location.href).href, P = DB.Projetos.filter(noAno);
-  const atr = X.filter(a => a.atrasada).sort((a,b) => b.diasAtraso - a.diasAtraso);
-  const lim = new Date(HOJE); lim.setDate(lim.getDate() + 30);
-  const prox = X.filter(a => a.aberta && !a.atrasada && a.vigente && pd(a.vigente) <= lim).sort((a,b) => String(a.vigente).localeCompare(String(b.vigente)));
-  const reu = DB.Reunioes.filter(r => r.data >= iso(HOJE)).sort((a,b) => (a.data + a.hora).localeCompare(b.data + b.hora)).slice(0, 8);
-  const linhaInv = p => { const v = blocoAgg(X.filter(a => a.projeto === p.nome)), s = semaforo(p.nome);
-    return `<tr><td><span class="d ${s.cor}"></span>${esc(p.nome)}<br><small>${esc(p.gerente || '')} · ${fd(p.inicio)} a ${fd(p.fim)}</small></td><td>${esc(p.status)}</td>
-      <td class="n">${Math.round(v.av*100)}%</td><td class="n">${v.at || '—'}</td></tr>`; };
-  const tab = (cab, linhas, vazio) => linhas.length ? `<table><tr>${cab.map(c => `<th>${c}</th>`).join('')}</tr>${linhas.join('')}</table>` : `<p class="v">${vazio}</p>`;
-  const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>INSOF Governança e Rotina</title><style>
-    body{font-family:Arial,sans-serif;color:#1f2a37;margin:32px;font-size:12px}header{display:flex;align-items:center;gap:16px;border-bottom:3px solid #1D7BBD;padding-bottom:12px;margin-bottom:18px}
-    header img{height:56px}h1{font-size:20px;color:#17243B;margin:0}h2{font-size:14px;color:#17243B;margin:22px 0 8px;border-left:4px solid #1D7BBD;padding-left:8px}
-    .k{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.k div{border:1px solid #e9e1d3;border-radius:12px;padding:10px}.k b{display:block;font-size:18px;color:#17243B}.k span{color:#6b6458;font-size:11px}
-    table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11px;color:#6b6458;border-bottom:2px solid #e9e1d3;padding:6px}td{padding:6px;border-bottom:1px solid #eee;vertical-align:top}
-    td.n{white-space:nowrap}small{color:#6b6458}.d{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}.d.vermelho{background:#d92d20}.d.amarelo{background:#eab308}.d.verde{background:#1a9b5b}
-    .r{color:#d92d20;font-weight:bold}.v{color:#6b6458}footer{margin-top:28px;color:#6b6458;font-size:10px;border-top:1px solid #e9e1d3;padding-top:8px}
-    .bt{position:fixed;top:12px;right:12px}@media print{.bt{display:none}body{margin:12mm}}</style></head><body>
-    <button class="bt" onclick="print()">Imprimir / salvar em PDF</button>
-    <header>${logo ? `<img src="${esc(logo)}" alt="">` : ''}<div><h1>${esc(emp)} · Relatório de acompanhamento</h1><small>${anoSel} · emitido em ${fd(iso(HOJE))}</small></div></header>
-    <div class="k"><div><span>Assuntos em ${anoSel}</span><b>${P.length}</b></div><div><span>Ações concluídas</span><b>${X.filter(a => a.status === 'Concluída').length} de ${X.length}</b></div><div><span>Atrasadas</span><b>${atr.length}</b></div><div><span>Decisões pendentes</span><b>${X.filter(ehDec).length}</b></div></div>
-    <h2>Assuntos</h2>${tab(['Assunto','Situação','Ações executadas','Atrasadas'], P.map(linhaInv), 'Nenhum assunto cadastrado.')}
-    <h2>Ações atrasadas (${atr.length})</h2>${tab(['Ação','Responsável','Assunto','Prazo','Atraso'], atr.map(a => `<tr><td>${esc(a.acao)}</td><td>${esc(a.responsavel)}</td><td>${esc(a.projeto)}</td><td>${fd(a.vigente)}</td><td class="r">${pl(a.diasAtraso, 'dia', 'dias')}</td></tr>`), 'Nenhuma ação atrasada.')}
-    <h2>Próximos 30 dias (${prox.length})</h2>${tab(['Ação','Responsável','Assunto','Prazo'], prox.map(a => `<tr><td>${esc(a.acao)}</td><td>${esc(a.responsavel)}</td><td>${esc(a.projeto)}</td><td>${fd(a.vigente)}</td></tr>`), 'Nenhum prazo nos próximos 30 dias.')}
-    <h2>Próximas reuniões</h2>${tab(['Data','Reunião','Local','Pauta'], reu.map(r => `<tr><td>${fd(r.data)} ${esc(r.hora || '')}</td><td>${esc(r.assunto)}</td><td>${esc(r.local || '')}</td><td>${esc(r.pauta || '').replace(/\n/g,'<br>')}</td></tr>`), 'Nenhuma reunião marcada.')}
-    <footer>${esc(emp)} · Governança e Rotina</footer></body></html>`;
-  const w = window.open('', '_blank'); if (!w) return toast('Permita pop-ups para gerar o relatório'); w.document.write(html); w.document.close();
-};
+$('btnRelatorio').onclick = () => gerarRelatorio();
 $('btnLinha').onclick = () => { const h = $('linhaBox').classList.toggle('oculto'); $('btnLinha').textContent = h ? 'Linha do tempo' : 'Ocultar linha do tempo'; if (!h) renderGantt(); };
 $('btnCfg').onclick = () => irPara('config');
 $('aTodas').onchange = () => { renderTabela(filtrar(X)); rotular(); };
@@ -1523,7 +1500,7 @@ function renderReunioes() {
   const ok = new Set(linhas(r.tratados)), P = pautaDe(r), todos = new Set(P.flatMap(([, x]) => x.map(i => i.t))), fora = [...ok].filter(t => !todos.has(t)), G = regs().filter(x => x.reuniao === r.id), A = DB.Acoes.filter(a => a.reuniao === r.id);
   if (fora.length) P.push(['Já tratados', fora.map(t => ({t}))]);
   let n = 0; const ln = i => `<div class="tp1 ${ok.has(i.t) ? 'ok' : ''}"><input type="checkbox" id="tp${++n}" data-trat="${esc(i.t)}" ${ok.has(i.t) ? 'checked' : ''}><label for="tp${n}">${cod(i.c)}${esc(i.t)}${i.s ? `<span>${i.s}</span>` : ''}</label>${i.dec ? `<button class="edit" data-decidir="${esc(i.dec)}">Decidir</button>` : i.acao ? `<button data-acao="${esc(i.acao)}">Abrir</button>` : i.proj ? `<button data-proj="${esc(i.proj)}">Abrir</button>` : i.reg ? `<button data-reg="${esc(i.reg)}">Abrir</button>` : '<span></span>'}</div>`;
-  $('rmCorpo').innerHTML = `<div class="rmtop"><label>Reunião<select id="rmSel">${[...L].reverse().map(x => `<option value="${esc(x.id)}" ${x.id === r.id ? 'selected' : ''}>${fd(x.data)}${x.data === H ? ' (hoje)' : ''}, ${esc(x.assunto)}</option>`).join('')}</select></label><p>${[r.hora, r.local].filter(Boolean).map(esc).join(' · ')}</p><button class="edit" data-reu="${esc(r.id)}">Editar</button><button class="edit" data-novareu>+ Reunião</button></div>
+  $('rmCorpo').innerHTML = `<div class="rmtop"><label>Reunião<select id="rmSel">${[...L].reverse().map(x => `<option value="${esc(x.id)}" ${x.id === r.id ? 'selected' : ''}>${fd(x.data)}${x.data === H ? ' (hoje)' : ''}, ${esc(x.assunto)}</option>`).join('')}</select></label><p>${[r.hora, r.local].filter(Boolean).map(esc).join(' · ')}</p><button class="edit" data-mail="reuniao">Lembrar por e-mail</button><button class="edit" data-reu="${esc(r.id)}">Editar</button><button class="edit" data-novareu>+ Reunião</button></div>
     <div class="box pres"><h2>Quem está presente<span class="q" id="prQ"></span></h2><div id="prL" class="prl"></div><div class="maisp edit"><input id="prNovo" maxlength="80" placeholder="Incluir outra pessoa" aria-label="Incluir outra pessoa na reunião" autocomplete="off"><button id="prInc">Incluir</button></div></div>
     <div class="rm"><div class="box pt"><h2>Pauta${r.data === H ? ' de hoje' : ' de ' + fd(r.data)}<span class="q">${ok.size} de ${n || [...todos].length + fora.length} tratados</span></h2><p class="small" style="margin:-6px 0 14px">Montada pelo sistema a partir do que está pendente.</p>${P.filter(([, x]) => x.length).map(([t, x]) => `<h3 class="${t === 'Mais críticos' ? 'crit' : ''}">${t}</h3>${x.map(ln).join('')}`).join('') || vazio('Nenhum item na pauta.')}<div class="maisp edit"><input id="rmNovo" maxlength="200" placeholder="Incluir item (opcional)" aria-label="Incluir outro item"><button id="rmInc">Incluir</button></div></div>
     <div class="dir"><div class="box"><h2>Decisões e acordos<button class="edit" data-novoreg>+ Registrar</button></h2>${G.map(x => `<div class="li" data-reg="${esc(x.id)}">${esc(x.texto)}<span class="small">${esc(x.tipo)}${x.prazo ? ' · prazo ' + fd(x.prazo) : ''}</span></div>`).join('') || '<p class="small">Nada registrado nesta reunião.</p>'}</div>
@@ -1629,20 +1606,21 @@ function acharNome(s, nomes, curto) { // nome inteiro; senão, uma palavra que s
 function acharResp(s) {
   const N = nomesResp(), oc = [], unico = w => N.filter(o => sem(o).split(' ').includes(w)).length === 1;
   N.forEach(n => { const z = sem(n), W = [z, ...z.split(' ').filter(w => w.length > 2 && w !== z && unico(w))]; W.forEach(w => { const re = new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![a-z0-9])', 'g'); let m; while ((m = re.exec(s))) { const ini = m.index + m[1].length; if (!oc.some(o => ini < o.fim && ini + w.length > o.ini)) oc.push({nome:n, ini, fim:ini + w.length}); } }); });
-  const MODAL = /^\s*,?\s*(?:(?:precisa|deve|vai|tem que|tem de|ficou de|fica de|devera)(?:\s+de)?\s+)/, INI = '(?:^|\\b(?:para|pra)\\s+)(?:o\\s+|a\\s+)?$';
+  const MODAL = /^\s*,?\s*(?:(?:(?:e|ficou|fica|sera|vai ser)\s+(?:o\s+|a\s+)?(?:responsavel|encarregad[oa])\s+(?:por|de|em)|se comprometeu (?:a|em)|combinou de|prometeu|vai ter que|vai ter de|vai ficar de|precisaria|deveria|teria que|esta de|precisa|deve|vai|tem que|tem de|ficou de|fica de|devera|ira)(?:\s+de)?\s+)/, INI = '(?:^|\\b(?:para|pra)\\s+)(?:o\\s+|a\\s+)?$';
   let melhor = null;
   for (const o of oc) { const a = s.slice(o.fim), b = s.slice(0, o.ini); let m, x, p = 0, corte = null;
     if ((m = /[,\s]*\b(?:(?:o\s+|a\s+)?responsavel(?:\s+(?:e|eh|sera|vai ser))?\s*:?|a cargo d[eoa]|fica(?:r)? com|por conta d[eoa])\s*(?:(?:o|a)\s+)?$/.exec(b))) { p = 5; corte = [m.index, o.fim]; }
-    else if ((m = MODAL.exec(a)) && (x = /(?:^|[,\s])(?:(?:o|a|que o|que a|que)\s+)?$/.exec(b))) { p = 4; corte = [x.index, o.fim + m[0].length]; }
+    else if ((m = MODAL.exec(a)) && !/\bd[eoa]\s+$/.test(b) && !/^\s*ser\s/.test(a.slice(m[0].length)) && (x = /(?:^|[,\s])(?:(?:o|a|que o|que a|que)\s+)?$/.exec(b))) { p = 4; corte = [x.index, o.fim + m[0].length]; }
     else if ((x = /(?:^|[,\s])(?:pedir|pede|peca|falar|fala|dizer|diz|mandar|manda|solicitar|quero|avisar)?\s*(?:para|pra|ao|a|que)\s+(?:o\s+|a\s+)?$/.exec(b)) && /pedir|pede|peca|falar|fala|dizer|diz|mandar|manda|solicitar|que/.test(x[0]) && (m = /^\s+(?:para\s+|pra\s+)?([a-z]+)\b/.exec(a)) && (ehInf(m[1]) || FORMAS[m[1]])) { p = 4; corte = [x.index, o.fim + m[0].length - m[1].length]; }
     else if ((x = new RegExp(INI).exec(b)) && (m = /^\s*,?\s+(?=([a-z]+)\b)/.exec(a)) && (ehInf(m[1]) || (x.index === 0 && FORMAS[m[1]]))) { p = 3; corte = [x.index, o.fim + m[0].length]; }
     else if (/^[\s,.]*(?:$|(?:ate|para|pra|no|na|em|dia|hoje|amanha|semana)\b)/.test(a) && (x = /(?:[,\s]+com|,)\s+(?:(?:o|a)\s+)?$/.exec(b)) && x.index > 0 && !(/com/.test(x[0]) && /(?:[a-z]+(?:ar|er|ir)|reuniao|encontro|conversa|contato|visita)$/.test(b.slice(0, x.index)))) { p = 2; corte = [x.index, o.fim]; }
+    if (!p && (m = /\bser\s+[a-z]+(?:(?:[ai]d|it|rt|st|g|ss|t)[oa]s?|gues?)\s+pel[oa]\s+$/.exec(b))) { p = 4; corte = [m.index + m[0].search(/\s+pel[oa]\s+$/), o.fim]; }
     if (p && (!melhor || p > melhor.p)) melhor = {nome:o.nome, ini:o.ini, fim:o.fim, p, corte}; }
   return melhor;
 }
 const COMUM = ['terreno','assunto','projeto','loteamento','galpao','chacara','sistema','implantacao','fazenda','predio','area'];
 // ---------- melhora o texto falado: tira a ordem ("inserir a ação..."), vícios de fala e começa pelo verbo ----------
-const VAR = 'enviar mandar ligar marcar pagar levar preparar revisar assinar entregar cobrar verificar organizar atualizar apresentar contratar comprar visitar conversar falar terminar finalizar elaborar solicitar agendar confirmar reservar buscar cadastrar levantar analisar avaliar aprovar negociar fechar assinar publicar divulgar treinar testar criar montar corrigir ajustar calcular consultar encaminhar informar avisar acompanhar iniciar trocar acertar juntar separar imprimir protocolar regularizar providenciar definir abrir concluir incluir discutir decidir'.split(' ');
+const VAR = 'enviar mandar ligar marcar pagar levar preparar revisar assinar entregar cobrar verificar organizar atualizar apresentar contratar comprar visitar conversar falar terminar finalizar elaborar solicitar agendar confirmar reservar buscar cadastrar convocar registrar renovar emitir instalar reformar limpar checar validar planejar estudar alinhar combinar transferir garantir listar mapear escolher marcar formalizar redigir pesquisar vistoriar levantar analisar avaliar aprovar negociar fechar assinar publicar divulgar treinar testar criar montar corrigir ajustar calcular consultar encaminhar informar avisar acompanhar iniciar trocar acertar juntar separar imprimir protocolar regularizar providenciar definir abrir concluir incluir discutir decidir'.split(' ');
 const FORMAS = {faca:'fazer',faz:'fazer',veja:'ver',ve:'ver',traga:'trazer',traz:'trazer',peca:'pedir',pede:'pedir',confira:'conferir',confere:'conferir',resolva:'resolver',resolve:'resolver',escreva:'escrever',escreve:'escrever',responda:'responder',responde:'responder',receba:'receber',recebe:'receber',venda:'vender',vende:'vender',reuna:'reunir',exija:'exigir'};
 VAR.forEach(v => { const r = v.slice(0, -2); if (v.endsWith('ar')) { FORMAS[r + 'a'] ??= v; FORMAS[(r.endsWith('c') ? r.slice(0, -1) + 'qu' : r.endsWith('g') ? r + 'u' : r) + 'e'] ??= v; } else { FORMAS[r + 'a'] ??= v; FORMAS[r + (v.endsWith('uir') ? 'i' : 'e')] ??= v; } });
 FORMAS.corrija = 'corrigir'; const SUBST = /^(?:de|do|da|dos|das|ao|aos|à|às)$/i;
@@ -1660,35 +1638,60 @@ function tirarComando(txt) {
 }
 function redigir(t) {
   t = t.replace(/\s+/g, ' ').replace(/\s+,/g, ',').replace(/(,\s*){2,}/g, ', ').replace(/^[\s,;:]+/, '').replace(/^(?:que\s+)?(?:falta|est[áa] faltando|t[áa] faltando)\s+(?=(?:o|a|os|as)\s)/i, 'providenciar ');
-  let antes; do { antes = t; const m = /^(?:(?:a gente|n[óo]s)\s+)?(?:tem que|temos que|tem de|precisa(?:mos)?|preciso|vai|vamos|vou|deve(?:mos)?|[ée] (?:preciso|para|pra|necess[áa]rio)|quero|queria|falta|pedir (?:para|pra)|pede (?:para|pra)|pedir que|fica(?:r)? de|para|pra|que|de)\s+(?:de\s+)?(\S+)/i.exec(t); if (m && (ehInf(m[1]) || FORMAS[sem(m[1])])) t = t.slice(m[0].length - m[1].length); } while (t !== antes);
+  let antes; do { antes = t; const m = /^(?:(?:a gente|n[óo]s)\s+)?(?:(?:vai|vou|vamos) ter que|tem que|temos que|tenho que|tenho de|tem de|teria que|fiquei de|ficou de|ficamos de|ficou (?:combinado|definido|decidido|acertado)(?: que)?(?: de)?|combinamos(?: de)?|a ideia [ée]|deveria|precisaria|precisava|precisa(?:mos)?|preciso|vai|vamos|vou|deve(?:mos)?|[ée] (?:preciso|para|pra|necess[áa]rio)|quero|queria|falta|pedir (?:para|pra)|pede (?:para|pra)|pedir que|fica(?:r)? de|para|pra|que|de)\s+(?:de\s+)?(\S+)/i.exec(t); if (m && (ehInf(m[1]) || FORMAS[sem(m[1])])) t = t.slice(m[0].length - m[1].length); } while (t !== antes);
   t = infinitivo(t.replace(/^(?:o|a)\s+(?=\S+(?:ar|er|ir)\b)/i, m => ehInf(t.split(' ')[1] || '') ? '' : m));
   t = t.replace(/\bpra\s+(\S+)/gi, (m, p) => (ehInf(p) || /^(?:o|a|os|as|um|uma|ele|ela|eles|elas|mim|n[óo]s|voc[êe]s?|todos|todas|cada|esse|essa|este|esta|amanh[ãa]|hoje)$/i.test(p) || nomesResp().some(n => sem(n.split(' ')[0]) === sem(p)) ? 'para ' : 'para a ') + p).replace(/\bpro\b/gi, 'para o').replace(/\bpros\b/gi, 'para os').replace(/\bpras\b/gi, 'para as').replace(/\b(\p{L}{2,})(?:\s+\1\b)+/giu, '$1').replace(/\s+(?:para|at[ée]|de|do|da|no|na|em|com|e|que|o|a)$/i, '');
   t = t.replace(/\b(insof|cnpj|cpf|pdf|iptu|ceo|itbi|crea|cno)\b/gi, x => x.toUpperCase());
   [...nomesResp(), ...nomesProj()].forEach(n => { const i = pal(sem(t), sem(n)); if (i >= 0) t = t.slice(0, i) + n + t.slice(i + n.length); }); nomesResp().forEach(n => { const p = n.split(' ')[0], i = pal(sem(t), sem(p)); if (i >= 0) t = t.slice(0, i) + p + t.slice(i + p.length); });
   return t.replace(/[\s,;:.]+$/, '').trim();
 }
+// Organiza a frase para começar pelo verbo: "o contrato precisa ser assinado" -> "assinar o contrato"; "compra do terreno" -> "comprar o terreno"
+const PART = {feito:'fazer',refeito:'refazer',escrito:'escrever',visto:'ver',revisto:'rever',pago:'pagar',entregue:'entregar',aberto:'abrir',impresso:'imprimir',posto:'pôr',eleito:'eleger',aceito:'aceitar',resolvido:'resolver'};
+const VIR = 'definir incluir corrigir concluir abrir garantir reunir exigir permitir emitir transferir medir dividir construir instruir discutir decidir redigir distribuir substituir cumprir inserir imprimir pedir assumir'.split(' ');
+const doPart = p => { p = sem(p).replace(/s$/, '').replace(/a$/, 'o'); if (PART[p]) return PART[p]; if (/[a-z]{2}ado$/.test(p)) return p.slice(0, -3) + 'ar'; const r = /^([a-z]{2,})ido$/.exec(p); return r ? (VIR.includes(r[1] + 'ir') ? r[1] + 'ir' : r[1] + 'er') : ''; };
+const doGer = p => { const m = /^([a-z]+)(ando|endo|indo)$/.exec(sem(p)); return m && !/^(?:quando|segundo|comando|dividendo|bando|lindo|vindo|indo|sendo|tendo|estando)$/.test(m[0]) ? m[1] + {ando:'ar', endo:'er', indo:'ir'}[m[2]] : ''; };
+const NOMES = {compra:'comprar',venda:'vender',envio:'enviar',pagamento:'pagar',assinatura:'assinar',revisao:'revisar',elaboracao:'elaborar',entrega:'entregar',contratacao:'contratar',analise:'analisar',avaliacao:'avaliar',atualizacao:'atualizar',aprovacao:'aprovar',organizacao:'organizar',preparacao:'preparar',definicao:'definir',confirmacao:'confirmar',cobranca:'cobrar',verificacao:'verificar',criacao:'criar',montagem:'montar',correcao:'corrigir',apresentacao:'apresentar',levantamento:'levantar',cadastro:'cadastrar',registro:'registrar',negociacao:'negociar',fechamento:'fechar',abertura:'abrir',renovacao:'renovar',regularizacao:'regularizar',instalacao:'instalar',limpeza:'limpar',reforma:'reformar',medicao:'medir',vistoria:'vistoriar',divulgacao:'divulgar',publicacao:'publicar',impressao:'imprimir',conclusao:'concluir',conferencia:'conferir',escolha:'escolher',visita:'visitar'};
+const ART = {de:'', do:'o ', da:'a ', dos:'os ', das:'as ', ao:'o ', aos:'os ', 'à':'a ', 'às':'as ', a:'a '};
+const comVerbo = t => ehInf((/^(?:n[ãa]o\s+)?([^\s,-]+)/i.exec(t) || [])[1] || '');
+function organizar(t) {
+  t = t.replace(/[,\s]+(?:a[íi]|n[ée]|t[áa]|sabe|assim)(?=[\s,]|$)/gi, '').replace(/^\s*(?:est[áa]|estar|estou|t[ôo]|fica(?:r)?)\s+(?=\S+ndo\b)/i, '');
+  if (!t || comVerbo(t)) return t;
+  let m, v;
+  if ((m = /^([^\s,]+)(.*)$/.exec(t)) && (v = doGer(m[1]))) return v + m[2];
+  if ((m = /^(.+?)[,\s]+(?:(?:ainda|tamb[ée]m)\s+)?(?:precisa(?:m|va)?|deve(?:m|ria)?|vai|v[ãa]o|tem que|t[êe]m que|tem de|falta|para|pra|a)\s+(?:ser(?:em)?\s+)?(\S+?[oa]s?|entregues?)(?=[\s,]|$)(.*)$/i.exec(t)) && /\bser(?:em)?\s+\S+/.test(t) && (v = doPart(m[2]))) return v + ' ' + baixa(m[1]) + m[3];
+  if ((m = /^(?:a\s+|o\s+)?([^\s,]+)\s+(de|do|da|dos|das|ao|aos|à|às|a)\s+(.+)$/i.exec(t)) && (v = NOMES[sem(m[1])]) && !(/^(?:ao|aos|à|às|a)$/i.test(m[2]) && v !== 'visitar') && !(v === 'visitar' && /^d/i.test(m[2])) && !nomesResp().some(n => sem(n.split(' ')[0]) === sem(m[3].split(/[\s,]/)[0]))) return v + ' ' + ART[m[2].toLowerCase()] + m[3];
+  if ((m = /^(?:uma?\s+|a\s+|o\s+)?(reuni[ãa]o|encontro)\s+(?=(?:com|sobre|para|pra|de|do|da)\b)/i.exec(t))) return 'realizar ' + t.slice(m[0].length - m[1].length - 1).trim();
+  if ((m = /^(?:uma?\s+|a\s+|o\s+)?(conversa|liga[çc][ãa]o|contato)\s+(?=(?:com|para|pra|pro)\b)/i.exec(t))) return ({conversa:'conversar', ligacao:'ligar', contato:'entrar em contato'})[sem(m[1])] + ' ' + t.slice(m[0].length);
+  // "o contrato, revisar" / "o contrato para revisar": o verbo ficou no fim
+  if ((m = /^(.+?)[,\s]+(?:(?:para|pra|a)\s+)?([^\s,]+)$/i.exec(t)) && ehInf(m[2]) && /^(?:o|a|os|as|um|uma|aquel[ea]s?|ess[ea]s?|est[ea]s?)\s/i.test(m[1]) && !m[1].split(' ').some(ehInf)) return m[2].toLowerCase() + ' ' + baixa(m[1]);
+  return t;
+}
+const baixa = t => { const w = t.split(' ')[0]; return w.length > 1 && w === w.toUpperCase() || [...nomesResp(), ...nomesProj()].some(n => n.split(' ')[0] === w) ? t : t[0].toLowerCase() + t.slice(1); };
+const maiuscula = t => t ? t[0].toUpperCase() + t.slice(1) : '';
 function entender(txt) {
   let t = tirarComando(txt), s = sem(t); if (s.length !== t.length) s = t.toLowerCase();
-  const d = acharData(s), r = acharResp(s), p = acharNome(s, nomesProj(), n => n.split(/\W+/).filter(w => w.length > 3 && !COMUM.includes(w)));
+  const d = acharData(s), p = acharNome(s, nomesProj(), n => n.split(/\W+/).filter(w => w.length > 3 && !COMUM.includes(w)));
+  let r = acharResp(s); const eu = /^eu\s+(?:mesm[oa]\s+)?(?=(?:vou|preciso|tenho que|tenho de|devo|fiquei de|quero)\b)/.exec(s), meu = eu && nomeAcesso && (nomesResp().find(n => sem(n) === sem(nomeAcesso)) || nomesResp().find(n => sem(n.split(' ')[0]) === sem(nomeAcesso.split(' ')[0])));
+  if (eu) r = {nome: meu || (r ? r.nome : ''), corte: [0, eu[0].length]};
   const cortes = []; if (d) cortes.push([d.ini, d.fim]);
   if (p) { const m = /(?:[,\s]*\b(?:no|do|para o|pro|na|da)\s+)(?:(?:investimento|projeto|assunto)\s+)?(?:(?:de|da|do)\s+)?(?:loteamento\s+|terreno\s+|galpao\s+|chacara\s+)?$/.exec(s.slice(0, p.ini)); if (m && (/investimento|projeto|assunto/.test(m[0]) || p.fim >= s.length - 1 || (d && d.ini >= p.fim))) cortes.push([m.index, p.fim]); }
   if (r && r.corte) cortes.push(r.corte);
   cortes.sort((a,b) => b[0] - a[0]).forEach(([i, f]) => t = t.slice(0, i) + ' ' + t.slice(f));
-  t = redigir(t);
-  return {acao: t ? t[0].toUpperCase() + t.slice(1) : '', responsavel: r ? r.nome : '', projeto: p ? p.nome : '', prazo: d ? d.data : ''};
+  t = redigir(organizar(redigir(t)));
+  return {acao: maiuscula(t), dita: txt, responsavel: r ? r.nome : '', projeto: p ? p.nome : '', prazo: d ? d.data : ''};
 }
 function mostrarRasc() {
   $('vOk').innerHTML = ''; $('vOk').classList.add('oculto'); $('btnDesf').classList.add('oculto'); $('btnCorr').classList.add('oculto'); $('btnOutra').classList.add('oculto');
   $('vRes').innerHTML = RAS.map((a, i) => { const falta = ['responsavel','projeto','prazo'].filter(k => !a[k]).length, sel = (k, L) => `<select data-i="${i}" data-k="${k}" class="${a[k] ? '' : 'falta'}"><option value="">Escolha…</option>${L.map(n => `<option ${n === a[k] ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
-    return `<div class="rasc"><label>Ação<input data-i="${i}" data-k="acao" maxlength="300" value="${esc(a.acao)}" class="${a.acao ? '' : 'falta'}"></label><div class="g"><label>Responsável${sel('responsavel', nomesResp())}</label><label>Assunto${sel('projeto', nomesProj())}</label><label>Prazo<input type="date" data-i="${i}" data-k="prazo" value="${esc(a.prazo)}" class="${a.prazo ? '' : 'falta'}"></label></div>${falta ? '<em>Complete o que faltou.</em>' : ''}${RAS.length > 1 ? `<div class="tira"><button class="link" data-tira="${i}">Tirar esta ação</button></div>` : ''}</div>`; }).join('');
+    return `<div class="rasc"><label>Ação<input data-i="${i}" data-k="acao" maxlength="300" value="${esc(a.acao)}" class="${a.acao && comVerbo(a.acao) ? '' : 'falta'}"></label>${a.acao && !comVerbo(a.acao) ? `<div class="verbos"><span class="small">Falta o verbo. Toque em um ou escreva:</span>${['Preparar','Enviar','Definir','Revisar','Cobrar','Providenciar'].map(v => `<button type="button" data-verbo="${i}">${v}</button>`).join('')}</div>` : ''}<div class="g"><label>Responsável${sel('responsavel', nomesResp())}</label><label>Assunto${sel('projeto', nomesProj())}</label><label>Prazo<input type="date" data-i="${i}" data-k="prazo" value="${esc(a.prazo)}" class="${a.prazo ? '' : 'falta'}"></label></div>${falta ? '<em>Complete o que faltou.</em>' : ''}${RAS.length > 1 ? `<div class="tira"><button class="link" data-tira="${i}">Tirar esta ação</button></div>` : ''}</div>`; }).join('');
   $('btnSalvarVoz').textContent = RAS.length > 1 ? `Salvar ${RAS.length} ações` : 'Salvar ação'; $('btnSalvarVoz').classList.toggle('oculto', !RAS.length); $('vFala').classList.toggle('oculto', !!RAS.length); $('btnVozVolta').classList.toggle('oculto', !RAS.length); $('btnPreencher').classList.toggle('oculto', !!RAS.length);
 }
 $('vRes').addEventListener('input', e => { const {i, k} = e.target.dataset; if (k) { RAS[i][k] = e.target.value; e.target.classList.toggle('falta', !e.target.value); } });
-$('vRes').addEventListener('click', e => { const b = e.target.closest('[data-tira]'); if (b) { RAS.splice(+b.dataset.tira, 1); mostrarRasc(); } });
+$('vRes').addEventListener('click', e => { const b = e.target.closest('[data-tira]'); if (b) { RAS.splice(+b.dataset.tira, 1); mostrarRasc(); } const v = e.target.closest('[data-verbo]'); if (v) { const a = RAS[+v.dataset.verbo]; a.acao = v.textContent + ' ' + baixa(a.acao.trim()); mostrarRasc(); } });
 const dizer = (a, b) => { $('vTit').textContent = a; $('vSub').textContent = b; };
 let vProj = '', vReu = '';
-function abrirVoz(proj, reu) { voltar = []; vProj = proj || ''; vReu = reu || ''; RAS = []; $('vTxt').value = ''; mostrarRasc(); $('btnMic').classList.toggle('oculto', !SR);
-  if (SR) dizer('Toque e fale', 'Diga uma ação nova, mude uma pelo código ou peça um e-mail.'); else dizer('Use o microfone do teclado', 'Toque no campo abaixo e fale pelo teclado do celular.');
+function abrirVoz(proj, reu) { $('mVoz').querySelector('h3').textContent = 'Falar uma ação'; voltar = []; vProj = proj || ''; vReu = reu || ''; RAS = []; $('vTxt').value = ''; mostrarRasc(); $('btnMic').classList.toggle('oculto', !SR);
+  if (SR) dizer('Toque e fale', 'Diga quem faz, o que fazer e até quando.'); else dizer('Use o microfone do teclado', 'Toque no campo abaixo e fale pelo teclado do celular.');
   $('mVoz').classList.add('on'); atualizarModo(); }
 function parar() { if (rec) { const r = rec; rec = null; try { r.stop(); } catch {} } $('btnMic').classList.remove('on'); $('btnMic').setAttribute('aria-label', 'Começar a falar'); }
 $('btnMic').onclick = () => {
@@ -1701,20 +1704,12 @@ $('btnMic').onclick = () => {
 };
 const completa = a => a.acao.trim() && a.responsavel && a.projeto && a.prazo;
 let feitas = [];
-function registrarFala() { parar(); const t = $('vTxt').value.trim(); if (!t) return toast('Fale ou escreva a ação'); const av = comandoEmail(t); if (av) return avisar(av); const cmd = comando(t); if (cmd) return executar(cmd); const a = entender(t); if (!a.projeto) a.projeto = vProj || (nomesProj().length === 1 ? nomesProj()[0] : ''); RAS = [a];
+function registrarFala() { parar(); const t = $('vTxt').value.trim(); if (!t) return toast('Fale ou escreva a ação'); const cmd = comando(t); if (cmd) return executar(cmd); const a = entender(t); if (!a.projeto) a.projeto = vProj || (nomesProj().length === 1 ? nomesProj()[0] : ''); RAS = [a];
   const s = sem(t), varias = nomesResp().some(n => [sem(n), ...sem(n).split(' ').filter(w => w.length > 2)].some(w => { const m = new RegExp('\\b(?:e|depois|tambem)\\s+(?:(?:o|a)\\s+)?' + w.replace(/[^a-z0-9 ]/g, '.') + '\\s+(precisa|deve|vai|tem que|tem de|fica|[a-z]+[aei]r)\\b').exec(s); return m; }));
-  if (completa(a) && !varias) return salvarVoz(); mostrarRasc(); if (varias) $('vRes').insertAdjacentHTML('afterbegin', '<p class="small">Parece haver mais de uma pessoa ou ação nesta fala. Confira antes de salvar.</p>'); }
+  if (completa(a) && !varias && comVerbo(a.acao)) return salvarVoz(); mostrarRasc(); if (varias) $('vRes').insertAdjacentHTML('afterbegin', '<p class="small">Parece haver mais de uma pessoa ou ação nesta fala. Confira antes de salvar.</p>'); }
 // comandos com o código: "marcar a ação A30 como concluída", "reabrir a ação 12", "adiar a ação 7 para sexta"
 const VAL = {zero:0,um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,meia:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,catorze:14,quatorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100};
 const numeros = s => { const w = Object.keys(VAL).join('|'); return s.replace(new RegExp(`\\b(?:(cento) e )?(?:(vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa) e (um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove)|(${w}))\\b`, 'g'), (m, c, d, u, x) => (c ? 100 : 0) + (d ? VAL[d] + VAL[u] : VAL[x])); };
-function comandoEmail(txt) { // "enviar e-mail com as ações atrasadas para todos", "lembrar a equipe da reunião semanal"
-  const s = sem(txt.normalize('NFC')).replace(/[.!?]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(?:por favor|pode|favor|quero|preciso)\s+/, '');
-  if (!/^(envi|mand|dispar|avis|lembr|cobr)[a-z]*\b/.test(s) || /\bresponsavel\b|\bate (?:o )?(?:dia|amanha|hoje|segunda|terca|quarta|quinta|sexta|sabado|domingo|\d)/.test(s)) return null;
-  const mail = /\be ?-?mails?\b|\bimeio\b|\bemails?\b|\baviso|\blembrete/.test(s), v = /^(avis|lembr|cobr)/.test(s), todos = /\b(todos|todas|todo mundo|equipe|time|pessoal|participantes|turma)\b/.test(s), quem = nomesResp().filter(n => pal(s, sem(n)) >= 0 || (pal(s, sem(n.split(' ')[0])) >= 0 && nomesResp().filter(o => sem(o.split(' ')[0]) === sem(n.split(' ')[0])).length === 1));
-  if (!mail && !(v && (todos || quem.length))) return null;
-  const tipo = /\batras|\bvencid|\bfora do prazo/.test(s) ? 'atrasadas' : /\breuniao\b/.test(s) && (v || todos || quem.length || /\blembr|\baviso/.test(s)) ? 'reuniao' : ''; if (!tipo) return null;
-  return {tipo, para: todos ? (/\bparticipantes\b/.test(s) ? 'participantes' : 'todos') : quem.length ? quem : tipo === 'reuniao' ? 'participantes' : 'todos', semanal: /\bsemanal\b/.test(s)};
-}
 async function pedirAviso(c, mandar) {
   if (DEMO) { const R = DB.Responsaveis.filter(p => !Array.isArray(c.para) || c.para.includes(p.nome)), A = X.filter(a => a.atrasada), r = DB.Reunioes.filter(x => x.data >= iso(HOJE)).sort(reuOrd)[0];
     if (c.tipo === 'atrasadas' && !A.length) throw new Error('Não há ações atrasadas. Nenhum e-mail foi enviado.'); if (c.tipo === 'reuniao' && !r) throw new Error('Não há reunião marcada.'); if (mandar) return {ok:true, demo:true, enviados:R.length, falhas:[]};
@@ -1723,13 +1718,12 @@ async function pedirAviso(c, mandar) {
   if (!j.ok) throw new Error(/Aba inválida/.test(j.erro) ? 'Falta atualizar o script da planilha para enviar avisos.' : j.erro); return j;
 }
 async function avisar(c) { // e-mail não tem como desfazer: mostra quem recebe e só envia com um toque
-  const dita = $('vTxt').value.trim(); espera('Preparando o e-mail…'); let j;
-  try { j = await pedirAviso(c, false); } catch (e) { espera(''); return recado(false, 'E-mail não enviado', `<p>${esc(e.message)}</p><p><span>Entendi: “${esc(dita)}”</span></p>`); } espera('');
+  abrirVoz(); $('mVoz').querySelector('h3').textContent = 'Enviar e-mail para a equipe'; recado(false, '', ''); $('vOk').innerHTML = ''; $('btnOutra').classList.add('oculto'); espera('Preparando o e-mail…'); let j;
+  try { j = await pedirAviso(c, false); } catch (e) { espera(''); recado(false, 'E-mail não enviado', `<p>${esc(e.message)}</p>`); return $('btnOutra').classList.add('oculto'); } espera('');
   const D = j.destinatarios; recado(false, '', '');
-  $('vOk').innerHTML = `<div class="mail"><b>${D.length ? 'Conferir e enviar' : 'Ninguém para receber'}</b><p><span>Assunto</span>${esc(j.assunto)}</p><p><span>Vai receber</span>${D.map(d => `${esc(d.nome)} <small>${esc(d.email)}</small>`).join('<br>') || 'Ninguém tem e-mail cadastrado.'}</p>${j.sem_email.length ? `<p class="av2">Sem e-mail, não vai receber: ${j.sem_email.map(esc).join(', ')}. Cadastre em Configurações.</p>` : ''}${j.ultimo ? `<p class="av2">Este aviso já foi enviado em ${esc(j.ultimo)}.</p>` : ''}<details><summary>Ver o e-mail</summary><iframe title="Prévia do e-mail" sandbox=""></iframe></details>${D.length ? `<button class="pri" id="btnMandar">Enviar para ${pl(D.length, 'pessoa', 'pessoas')}</button>` : ''}<button class="link" id="btnNaoEra">Não era isso, registrar como ação</button></div>`;
+  $('vOk').innerHTML = `<div class="mail"><b>${D.length ? 'Conferir e enviar' : 'Ninguém para receber'}</b><p><span>Assunto</span>${esc(j.assunto)}</p><p><span>Vai receber</span>${D.map(d => `${esc(d.nome)} <small>${esc(d.email)}</small>`).join('<br>') || 'Ninguém tem e-mail cadastrado.'}</p>${j.sem_email.length ? `<p class="av2">Sem e-mail, não vai receber: ${j.sem_email.map(esc).join(', ')}. Cadastre em Configurações.</p>` : ''}${j.ultimo ? `<p class="av2">Este aviso já foi enviado em ${esc(j.ultimo)}.</p>` : ''}<details><summary>Ver o e-mail</summary><iframe title="Prévia do e-mail" sandbox=""></iframe></details>${D.length ? `<button class="pri" id="btnMandar">Enviar para ${pl(D.length, 'pessoa', 'pessoas')}</button>` : ''}</div>`;
   $('vOk').querySelector('iframe').srcdoc = j.html; $('btnOutra').classList.add('oculto');
-  $('btnNaoEra').onclick = () => { $('vOk').innerHTML = ''; const a = entender(dita); if (!a.projeto) a.projeto = vProj; RAS = [a]; mostrarRasc(); };
-  if (D.length) $('btnMandar').onclick = async () => { if (ocupado) return; espera('Enviando o e-mail…'); try { const r = await pedirAviso(c, true); recado(true, r.demo ? 'Prévia: nenhum e-mail saiu' : 'E-mail enviado', `<p>${r.demo ? 'No sistema, iria para' : 'Para'} ${pl(r.enviados, 'pessoa', 'pessoas')}.${r.falhas.length ? ' Não consegui enviar para: ' + esc(r.falhas.join(', ')) + '.' : ''}</p>`); $('btnDesf').classList.add('oculto'); } catch (e) { recado(false, 'Não consegui confirmar o envio', `<p>${esc(e.message)}</p><p>Confira a caixa de saída antes de tentar de novo.</p>`); } finally { espera(''); } };
+  if (D.length) $('btnMandar').onclick = async () => { if (ocupado) return; espera('Enviando o e-mail…'); try { const r = await pedirAviso(c, true); recado(true, r.demo ? 'Prévia: nenhum e-mail saiu' : 'E-mail enviado', `<p>${r.demo ? 'No sistema, iria para' : 'Para'} ${pl(r.enviados, 'pessoa', 'pessoas')}.${r.falhas.length ? ' Não consegui enviar para: ' + esc(r.falhas.join(', ')) + '.' : ''}</p>`); $('btnDesf').classList.add('oculto'); } catch (e) { recado(false, 'Não consegui confirmar o envio', `<p>${esc(e.message)}</p><p>Confira a caixa de saída antes de tentar de novo.</p>`); } finally { espera(''); $('btnOutra').classList.add('oculto'); } };
 }
 function comando(txt) {
   const s = sem(txt.normalize('NFC')).replace(/[.,!?]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(?:por favor|pode|favor|quero|preciso)\s+/, '');
@@ -1763,14 +1757,14 @@ async function executar(c) {
 async function salvarVoz() {
   for (const a of RAS) { if (!a.acao.trim()) return toast('Escreva a ação'); if (!a.responsavel) return toast('Escolha o responsável'); if (!a.projeto) return toast('Escolha o assunto'); if (!a.prazo) return toast('Escolha o prazo'); }
   const L = [...RAS], antes = new Set(DB.Acoes.map(x => x.id));
-  if (!await enviarLote(L.map(a => ({aba:'Acoes', registro:{id:'', acao:a.acao.trim(), responsavel:a.responsavel, projeto:a.projeto, fase:'Execução', inicio:iso(HOJE) <= a.prazo ? iso(HOJE) : a.prazo, prazo:a.prazo, status:'Não iniciada', avanco_fisico:'0', tipo:'Tarefa', reuniao:vReu}})))) return resultado(false);
+  if (!await enviarLote(L.map(a => ({aba:'Acoes', registro:{id:'', acao:maiuscula(a.acao.trim()), responsavel:a.responsavel, projeto:a.projeto, fase:'Execução', inicio:iso(HOJE) <= a.prazo ? iso(HOJE) : a.prazo, prazo:a.prazo, status:'Não iniciada', avanco_fisico:'0', tipo:'Tarefa', reuniao:vReu}})))) return resultado(false);
   voltar = []; feitas = DB.Acoes.filter(x => !antes.has(x.id)).map(x => x.id);
   resultado(true, L);
 }
 function resultado(ok, L) {
   if (!ok) { mostrarRasc(); $('vOk').innerHTML = `<div class="feito erro"><i>${IC('x')}</i><div><b>Não deu certo</b><p>A ação não foi salva. Confira a conexão e tente de novo.</p></div></div><br>`; $('vOk').classList.remove('oculto'); return; }
   RAS = []; mostrarRasc(); $('vFala').classList.add('oculto'); $('btnPreencher').classList.add('oculto'); $('btnDesf').classList.remove('oculto'); $('btnOutra').classList.remove('oculto'); $('btnCorr').classList.toggle('oculto', L.length !== 1);
-  $('vOk').innerHTML = `<div class="feito"><i>${IC('ok')}</i><div><b>${L.length > 1 ? L.length + ' ações registradas' : 'Ação ' + esc(feitas[0] || '') + ' registrada'}</b>${L.map((a, i) => `<p>${L.length > 1 ? cod(feitas[i]) : ''}${esc(a.acao)}<span>${esc(a.responsavel)} · ${esc(a.projeto)} · até ${fd(a.prazo)}</span></p>`).join('')}</div></div>`; $('vOk').classList.remove('oculto');
+  $('vOk').innerHTML = `<div class="feito"><i>${IC('ok')}</i><div><b>${L.length > 1 ? L.length + ' ações registradas' : 'Ação ' + esc(feitas[0] || '') + ' registrada'}</b>${L.map((a, i) => `<p>${L.length > 1 ? cod(feitas[i]) : ''}${esc(maiuscula(a.acao.trim()))}<span>${esc(a.responsavel)} · ${esc(a.projeto)} · até ${fd(a.prazo)}</span></p>${a.dita ? `<p><span>Você disse: “${esc(a.dita)}”</span></p>` : ''}`).join('')}</div></div>`; $('vOk').classList.remove('oculto');
 }
 $('btnDesf').onclick = async () => { if (voltar.length) { if (!await enviarLote(voltar)) return toast('Não consegui desfazer'); voltar = []; fechar(); return toast('Mudança desfeita'); } for (const id of feitas) if (id && !await enviar('excluir', 'Acoes', {chave: id})) return toast('Não consegui desfazer'); feitas = []; fechar(); toast('Registro desfeito'); };
 $('btnCorr').onclick = () => { const id = feitas[0]; fechar(); if (id) abrirAcao(id); };
@@ -1778,9 +1772,40 @@ $('btnOutra').onclick = () => abrirVoz(vProj, vReu);
 $('btnPreencher').onclick = registrarFala; $('btnSalvarVoz').onclick = salvarVoz;
 $('btnVozVolta').onclick = () => { RAS = []; mostrarRasc(); };
 $('vEx').onclick = e => { const b = e.target.closest('button'); if (b) $('vTxt').value = b.textContent.trim(); };
+// ---------- relatório: principais avanços e o que é prioridade resolver ----------
+const DIAS_REL = 30;
+const motivos = a => [a.atrasada ? pl(a.diasAtraso, 'dia', 'dias') + ' de atraso' : '', ehDec(a) ? 'espera decisão' : '', ['Crítica','Alta'].includes(a.urg) ? 'urgência ' + a.urg.toLowerCase() : '', !a.vigente ? 'sem prazo' : !a.atrasada && a.ate <= 7 ? (a.ate === 0 ? 'vence hoje' : a.ate === 1 ? 'vence amanhã' : `vence em ${a.ate} dias`) : '', !a.responsavel ? 'sem responsável' : ''].filter(Boolean);
+function dadosRel(nome) {
+  const A = X.filter(a => a.projeto === nome), de = new Date(HOJE); de.setDate(de.getDate() - DIAS_REL); const ini = iso(de), hj = iso(HOJE);
+  const ordem = (a, b) => (b.atrasada - a.atrasada) || urgRank(a.urg) - urgRank(b.urg) || b.diasAtraso - a.diasAtraso || String(a.vigente || '9').localeCompare(String(b.vigente || '9'));
+  const abertas = A.filter(a => a.aberta), prio = abertas.filter(a => motivos(a).length).sort(ordem);
+  return {A, abertas, prio, resto: abertas.length - prio.length, feitas: A.filter(a => a.status === 'Concluída' && a.concluida_em >= ini).sort((a, b) => b.concluida_em.localeCompare(a.concluida_em)),
+    anda: abertas.filter(a => a.status === 'Em andamento' && a.av > 0 && !motivos(a).length), regs: regs().filter(r => r.projeto === nome && r.data >= ini && r.data <= hj && r.situacao !== 'Cancelado').sort((a, b) => b.data.localeCompare(a.data))};
+}
+function gerarRelatorio(nome) {
+  const P = nome ? DB.Projetos.filter(p => p.nome === nome) : DB.Projetos.filter(noAno), emp = cfg('empresa') || 'INSOF', D = P.map(p => ({p, d: dadosRel(p.nome)})).filter(({p, d}) => nome || d.abertas.length || d.feitas.length || d.regs.length || p.status === 'Em andamento');
+  if (!D.length) return toast('Ainda não há ações para o relatório');
+  const soma = f => D.reduce((n, {d}) => n + f(d), 0), nf = soma(d => d.feitas.length), np = soma(d => d.prio.length), na = soma(d => d.prio.filter(a => a.atrasada).length), nr = soma(d => d.regs.length);
+  const r = DB.Reunioes.filter(x => x.data >= iso(HOJE) && (!nome || !x.projeto || x.projeto === nome)).sort(reuOrd)[0];
+  const resumo = `${nf ? `Nos últimos ${DIAS_REL} dias, ${nf === 1 ? 'foi concluída 1 ação' : `foram concluídas ${nf} ações`}` : `Nenhuma ação foi concluída nos últimos ${DIAS_REL} dias`}${nr ? ` e ${nr === 1 ? 'foi registrada 1 decisão ou acordo' : `foram registrados ${nr} decisões e acordos`}` : ''}. ${np ? `${np === 1 ? 'Há 1 ação prioritária' : `Há ${np} ações prioritárias`} para resolver${na ? `, ${np === 1 ? 'que está atrasada' : na === 1 ? '1 delas atrasada' : `${na} delas atrasadas`}` : ', nenhuma atrasada'}.` : 'Não há ação prioritária pendente.'}`;
+  const li = (a, sub, cls) => `<li class="${cls || ''}"><i>${esc(a.id)}</i><div>${esc(maiuscula(a.acao || a.texto))}<small>${sub}</small></div></li>`, junta = L => L.filter(Boolean).join(' · ');
+  const bloco = ({p, d}) => `<section><h2>${esc(p.nome)}</h2><p class="lin">${junta([p.gerente ? 'Responsável: ' + esc(p.gerente) : '', p.fim ? 'Previsão: ' + fd(p.fim) : '', `${d.A.filter(a => a.status === 'Concluída').length} de ${d.A.filter(a => a.status !== 'Cancelada').length} ações concluídas`])}</p>
+    <h3 class="av">Principais avanços</h3>${d.feitas.length + d.anda.length + d.regs.length ? `<ul>${d.feitas.slice(0, 10).map(a => li(a, junta(['Concluída em ' + fd(a.concluida_em), esc(a.responsavel)]), 'ok')).join('')}${d.regs.slice(0, 10).map(x => li(x, junta([esc(x.tipo) + ' de ' + fd(x.data), esc(x.partes)]), 'ok')).join('')}${d.anda.map(a => li(a, junta(['Em andamento' + (a.av > 0 ? `, ${Math.round(a.av * 100)}% feito` : ''), esc(a.responsavel)]))).join('')}</ul>${d.feitas.length > 10 ? `<p class="lin">E mais ${pl(d.feitas.length - 10, 'ação concluída', 'ações concluídas')} no período.</p>` : ''}` : `<p class="v">Nenhum avanço registrado nos últimos ${DIAS_REL} dias.</p>`}
+    <h3 class="pr">Ações prioritárias para resolver</h3>${d.prio.length ? `<ul>${d.prio.map(a => li(a, `<b class="${a.atrasada ? 'r' : ''}">${motivos(a).join(', ').replace(/^./, c => c.toUpperCase())}</b><br>${junta([a.responsavel ? esc(a.responsavel) : '', a.vigente ? 'Prazo: ' + fd(a.vigente) : '', a.bloqueada ? 'Aguarda ' + esc(a.pendentes.join(', ')) : ''])}${a.contramedida ? '<br>O que está sendo feito: ' + esc(a.contramedida) : ''}`, a.atrasada ? 'at' : 'pe')).join('')}</ul>` : '<p class="v">Nenhuma ação prioritária pendente.</p>'}${d.resto ? `<p class="lin">Além destas, ${d.resto === 1 ? 'há 1 ação em aberto' : `há ${d.resto} ações em aberto`} dentro do prazo.</p>` : ''}</section>`;
+  const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>INSOF Governança e Rotina</title><style>
+    *{box-sizing:border-box}body{font:14px/1.5 Arial,sans-serif;color:#17243B;margin:0 auto;padding:28px 24px;max-width:820px}header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;border-bottom:2px solid #1763A6;padding-bottom:14px}header img{height:52px}h1{font-size:21px;line-height:1.25;margin:0}small{display:block;color:#56637A;font-size:12.5px}
+    .res{background:#F4F6FA;border-radius:8px;padding:14px 16px;margin:18px 0 0;font-size:15px}h2{font-size:18px;margin:28px 0 2px}.lin,.v{color:#56637A;margin:2px 0 8px;font-size:13px}h3{font-size:14px;margin:16px 0 4px}h3.av{color:#13693F}h3.pr{color:#A33A12}
+    ul{list-style:none;margin:0;padding:0}li{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid #E3E8F0;break-inside:avoid}li i{font-style:normal;font-weight:700;font-size:12px;min-width:36px;color:#56637A;padding-top:2px}li.ok i{color:#13693F}li.at i,.r{color:#B42318}li.pe i{color:#A33A12}li small b{color:#17243B}li small b.r{color:#B42318}h2,h3{break-after:avoid}
+    footer{margin-top:26px;color:#56637A;font-size:12px}.bt{display:block;margin:0 0 16px auto;font:600 14px Arial;background:#1763A6;color:#fff;border:0;border-radius:8px;padding:11px 16px}@media print{.bt{display:none}body{padding:0;font-size:12px;max-width:none}@page{margin:16mm}.res{border:1px solid #E3E8F0}}</style></head><body>
+    <button class="bt" onclick="print()">Imprimir ou salvar em PDF</button><header><img src="${esc(new URL('logo-insof.svg', location.href).href)}" alt="INSOF"><div><h1>Relatório de avanços e prioridades</h1><small>${esc(nome || 'Todos os assuntos')} · ${fd(iso(HOJE))}</small></div></header>
+    <p class="res">${resumo}</p>${D.map(bloco).join('')}${r ? `<footer>Próxima reunião: ${esc(r.assunto)}, ${junta([fd(r.data) + (r.hora ? ' às ' + esc(r.hora) : ''), esc(r.local)])}</footer>` : ''}</body></html>`;
+  const w = window.open('', '_blank'); if (!w) return toast('Permita pop-ups para gerar o relatório'); w.document.write(html); w.document.close();
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-relproj]')) gerarRelatorio(projAtual); });
 
 new MutationObserver(() => { if (!$('mVoz').classList.contains('on')) parar(); }).observe($('mVoz'), {attributes:true, attributeFilter:['class']});
-document.addEventListener('click', e => { const t = e.target.closest('[data-falar],[data-novoreg],[data-decidir],[data-reg],[data-ata],[data-vai],[data-fazer],[data-filtro],[data-novareu],[data-gerar]'); if (!t) return;
+document.addEventListener('click', e => { const t = e.target.closest('[data-falar],[data-novoreg],[data-decidir],[data-reg],[data-ata],[data-vai],[data-fazer],[data-filtro],[data-novareu],[data-gerar],[data-mail]'); if (!t) return;
+  if (t.dataset.mail) return avisar({tipo:t.dataset.mail, para:'todos', semanal:false});
   if (t.dataset.falar !== undefined) return abrirVoz(pagina === 'projeto' ? projAtual : '', pagina === 'reuniao' && reuAtual() ? reuAtual().id : '');
   if (t.dataset.filtro) { ['fResp','fFase','fUrg','fProj'].forEach(id => $(id).value = ''); $('busca').value = ''; $('fStatus').value = t.dataset.filtro; if (t.dataset.filtro === 'Concluída') $('aTodas').checked = true; render(); return irPara('acoes'); }
   if (t.dataset.fazer) { rmId = t.dataset.fazer; renderReunioes(); atualizarModo(); return irPara('reuniao'); } if (t.dataset.novareu !== undefined) return abrirReu(''); if (t.dataset.gerar !== undefined) { if (!String(reuAtual().participantes || '').trim()) toast('Marque quem está presente para sair na ata'); return abrirAta(reuAtual().id); } if (t.dataset.novoreg !== undefined) return abrirReg('');
