@@ -563,11 +563,9 @@ button.pri,button.pri:hover{background:var(--azul2);border-color:var(--azul2)}bu
     <label>Novo prazo<input type="date" id="a_novo_prazo"></label>
     <label>Concluída em<input type="date" id="a_concluida_em"></label>
     <label class="full">Contramedida<textarea id="a_contramedida" rows="2" maxlength="1000"></textarea></label>
-    <label>Avanço físico (%)<input type="number" id="a_avanco" min="0" max="100" step="1"></label>
+    <label>Avanço (%)<input type="number" id="a_avanco" min="0" max="100" step="1"></label>
     <label>Urgência<select id="a_urgencia"></select></label>
     <label class="v2">Tipo<select id="a_tipo"></select></label>
-    <label>Orçamento previsto (R$)<input type="number" id="a_orcamento_previsto" min="0" step="0.01"></label>
-    <label>Orçamento realizado (R$)<input type="number" id="a_orcamento_realizado" min="0" step="0.01"></label>
     <label class="full v2">Observação<textarea id="a_observacao" rows="2" maxlength="1000"></textarea></label>
     <fieldset><legend>Esta ação precisa que outra aconteça antes?</legend>
       <div class="deps" id="a_deps"></div>
@@ -628,9 +626,6 @@ button.pri,button.pri:hover{background:var(--azul2);border-color:var(--azul2)}bu
     <label>Status<select id="p_status"></select></label>
     <label>Início<input type="date" id="p_inicio"></label>
     <label>Fim<input type="date" id="p_fim"></label>
-    <label>Valor previsto (R$)<input type="number" step="0.01" id="p_valor_previsto"></label>
-    <label>Valor investido (R$)<input type="number" step="0.01" id="p_valor_investido"></label>
-    <label>Retorno esperado (R$)<input type="number" step="0.01" id="p_valor_esperado"></label>
   </div>
   <div class="macoes">
     <button class="dan edit" id="btnExcluirProj">Excluir</button>
@@ -761,7 +756,7 @@ $('lVer').onclick = () => { verSenha($('lSenha').type === 'password'); $('lSenha
 function mostrarLogin(msg) { $('telaLogin').classList.remove('oculto'); $('lErro').textContent = msg || ''; $('lSenha').value = ''; verSenha(false); $('lNome').value = nomeAcesso; setTimeout(() => $(nomeAcesso ? 'lSenha' : 'lNome').focus(), 50); }
 async function carregar() {
   if (DEMO) {
-    try { const s = localStorage.getItem('insofPrevia11'); DB = Object.assign({Reunioes:[], Clientes:[], Registros:[]}, s ? JSON.parse(s) : demoDados()); } catch { DB = demoDados(); }
+    try { const s = localStorage.getItem('insofPrevia12'); DB = Object.assign({Reunioes:[], Clientes:[], Registros:[]}, s ? JSON.parse(s) : demoDados()); } catch { DB = demoDados(); }
     render(); return;
   }
   if (!senha || !nomeAcesso) return mostrarLogin();
@@ -806,7 +801,7 @@ async function enviar(op, aba, extra) {
       if (i >= 0 && aba === 'Projetos' && DB[aba][i].nome !== reg.nome) for (const n of ['Acoes','Reunioes']) DB[n].forEach(x => { if (x.projeto === DB[aba][i].nome) x.projeto = reg.nome; });
       if (i >= 0) DB[aba][i] = {...DB[aba][i], ...reg}; else DB[aba].push(reg);
     } else DB[aba] = DB[aba].filter(x => x[k] !== extra.chave);
-    try { localStorage.setItem('insofPrevia11', JSON.stringify(DB)); } catch {}
+    try { localStorage.setItem('insofPrevia12', JSON.stringify(DB)); } catch {}
     render(); return true;
   }
   if (!document.body.classList.contains('v2') && extra.registro) ['tipo','observacao','ata'].forEach(k => delete extra.registro[k]);
@@ -1091,7 +1086,7 @@ function renderProjeto() {
       <span style="flex:1"></span><button class="edit" data-proj-edit="${esc(p.id || '')}">Editar investimento</button><button class="pri edit" id="btnAcaoProj">+ Nova ação</button></h2>
     <div class="lin2"><span>Executado</span>${barra(v.av, 'var(--turq)')}<b>${Math.round(v.av*100)}%</b></div>
     ${tempo !== null ? `<div class="lin2"><span>Prazo decorrido</span>${barra(tempo, 'var(--ini)')}<b>${Math.round(tempo*100)}%</b></div>` : ''}
-    <div class="small" style="margin-top:8px">${v.c} de ${v.t} ações concluídas${v.prev ? ` · financeiro ${brl(v.real)} de ${brl(v.prev)}` : ''}${di ? ` · ${fd(p.inicio)} a ${fd(p.fim)}` : ''}</div>`;
+    <div class="small" style="margin-top:8px">${v.c} de ${v.t} ações concluídas${di ? ` · ${fd(p.inicio)} a ${fd(p.fim)}` : ''}</div>`;
   $('btnAcaoProj') && ($('btnAcaoProj').onclick = () => { abrirAcao(''); $('a_projeto').value = projAtual; montarDeps('', projAtual, []); });
   const at = A.filter(a => a.atrasada || (a.aberta && a.urg === 'Crítica') || (a.bloqueada && pd(a.inicio) && pd(a.inicio) <= HOJE)).sort((a,b) => urgRank(a.urg) - urgRank(b.urg) || b.diasAtraso - a.diasAtraso);
   $('pAtencao').innerHTML = at.map(a => item(a, a.atrasada ? `<span class="alerta">${a.diasAtraso}d de atraso</span>${a.semContra ? ' · sem contramedida' : ''}` : a.bloqueada ? 'aguardando ' + esc(a.pendentes.join(', ')) : 'crítica')).join('') || vazio('Nada pendente.');
@@ -1153,7 +1148,7 @@ $('btnRelatorio').onclick = () => {
   const reu = DB.Reunioes.filter(r => r.data >= iso(HOJE)).sort((a,b) => (a.data + a.hora).localeCompare(b.data + b.hora)).slice(0, 8);
   const linhaInv = p => { const v = blocoAgg(X.filter(a => a.projeto === p.nome)), s = semaforo(p.nome);
     return `<tr><td><span class="d ${s.cor}"></span>${esc(p.nome)}<br><small>${esc(p.gerente || '')} · ${fd(p.inicio)} a ${fd(p.fim)}</small></td><td>${esc(p.status)}</td>
-      <td class="n">${Math.round(v.av*100)}%</td><td class="n">${v.at || '—'}</td>${['valor_investido','valor_previsto','valor_esperado'].map(k => `<td class="n">${num(p[k]) ? curto(num(p[k])) : '—'}</td>`).join('')}</tr>`; };
+      <td class="n">${Math.round(v.av*100)}%</td><td class="n">${v.at || '—'}</td></tr>`; };
   const tab = (cab, linhas, vazio) => linhas.length ? `<table><tr>${cab.map(c => `<th>${c}</th>`).join('')}</tr>${linhas.join('')}</table>` : `<p class="v">${vazio}</p>`;
   const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>INSOF Governança e Rotina</title><style>
     body{font-family:Arial,sans-serif;color:#1f2a37;margin:32px;font-size:12px}header{display:flex;align-items:center;gap:16px;border-bottom:3px solid #1D7BBD;padding-bottom:12px;margin-bottom:18px}
@@ -1164,13 +1159,13 @@ $('btnRelatorio').onclick = () => {
     .r{color:#d92d20;font-weight:bold}.v{color:#6b6458}footer{margin-top:28px;color:#6b6458;font-size:10px;border-top:1px solid #e9e1d3;padding-top:8px}
     .bt{position:fixed;top:12px;right:12px}@media print{.bt{display:none}body{margin:12mm}}</style></head><body>
     <button class="bt" onclick="print()">Imprimir / salvar em PDF</button>
-    <header>${logo ? `<img src="${esc(logo)}" alt="">` : ''}<div><h1>${esc(emp)} · Relatório de investimentos</h1><small>${anoSel} · emitido em ${fd(iso(HOJE))}</small></div></header>
+    <header>${logo ? `<img src="${esc(logo)}" alt="">` : ''}<div><h1>${esc(emp)} · Relatório de acompanhamento</h1><small>${anoSel} · emitido em ${fd(iso(HOJE))}</small></div></header>
     <div class="k"><div><span>Investimentos em ${anoSel}</span><b>${P.length}</b></div><div><span>Ações concluídas</span><b>${X.filter(a => a.status === 'Concluída').length} de ${X.length}</b></div><div><span>Atrasadas</span><b>${atr.length}</b></div><div><span>Decisões pendentes</span><b>${X.filter(ehDec).length}</b></div></div>
-    <h2>Investimentos</h2>${tab(['Investimento','Situação','Ações executadas','Atrasadas','Investido','Previsto','Retorno esperado'], P.map(linhaInv), 'Nenhum investimento cadastrado.')}
+    <h2>Investimentos</h2>${tab(['Investimento','Situação','Ações executadas','Atrasadas'], P.map(linhaInv), 'Nenhum investimento cadastrado.')}
     <h2>Ações atrasadas (${atr.length})</h2>${tab(['Ação','Responsável','Investimento','Prazo','Atraso'], atr.map(a => `<tr><td>${esc(a.acao)}</td><td>${esc(a.responsavel)}</td><td>${esc(a.projeto)}</td><td>${fd(a.vigente)}</td><td class="r">${pl(a.diasAtraso, 'dia', 'dias')}</td></tr>`), 'Nenhuma ação atrasada.')}
     <h2>Próximos 30 dias (${prox.length})</h2>${tab(['Ação','Responsável','Investimento','Prazo'], prox.map(a => `<tr><td>${esc(a.acao)}</td><td>${esc(a.responsavel)}</td><td>${esc(a.projeto)}</td><td>${fd(a.vigente)}</td></tr>`), 'Nenhum prazo nos próximos 30 dias.')}
     <h2>Próximas reuniões</h2>${tab(['Data','Assunto','Local','Pauta'], reu.map(r => `<tr><td>${fd(r.data)} ${esc(r.hora || '')}</td><td>${esc(r.assunto)}</td><td>${esc(r.local || '')}</td><td>${esc(r.pauta || '').replace(/\n/g,'<br>')}</td></tr>`), 'Nenhuma reunião marcada.')}
-    <footer>${esc(emp)} · Gerado pelo painel de gestão dos investimentos</footer></body></html>`;
+    <footer>${esc(emp)} · Governança e Rotina</footer></body></html>`;
   const w = window.open('', '_blank'); if (!w) return toast('Permita pop-ups para gerar o relatório'); w.document.write(html); w.document.close();
 };
 $('btnLinha').onclick = () => { const h = $('linhaBox').classList.toggle('oculto'); $('btnLinha').textContent = h ? 'Linha do tempo' : 'Ocultar linha do tempo'; if (!h) renderGantt(); };
@@ -1201,24 +1196,23 @@ function renderCartoes() {
   $('pcards').innerHTML = L.length ? L.map(p => {
     const A = X.filter(a => a.projeto === p.nome), v = blocoAgg(A), s = semaforo(p.nome);
     return `<div class="pc" data-proj="${esc(p.nome)}" role="button" tabindex="0"><div class="top"><h3>${esc(p.nome)}</h3><span class="st" style="${PSIT[s.cor]}">${s.txt}</span></div>
-      <div class="linha"><b>${Math.round(v.av*100)}%<small>executado</small></b><span>${v.c} concluída${v.c === 1 ? '' : 's'} · ${v.ab} pendente${v.ab === 1 ? '' : 's'}</span></div>${barra(v.av, 'var(--turq)')}
+      <div class="linha"><b>${Math.round(v.av*100)}%<small>das ações</small></b><span>${v.c} concluída${v.c === 1 ? '' : 's'} · ${v.ab} pendente${v.ab === 1 ? '' : 's'}</span></div>${barra(v.av, 'var(--turq)')}
       ${fasesProj(A)}${valores(p)}<div class="pr">${avatar(p.gerente)}<span>${p.gerente ? esc(p.gerente) + ' · ' : ''}${esc(p.status)}</span></div><div class="ln ${s.cor === 'vermelho' ? 'alerta' : ''}">${esc(s.frase)}</div></div>`;
   }).join('') : '<div class="vazio">Nenhum investimento cadastrado. Use "Gerenciar investimentos".</div>';
 }
 
 const curto = v => v >= 1e6 ? 'R$ ' + (v / 1e6).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + ' mi' : v >= 1e3 ? 'R$ ' + Math.round(v / 1e3).toLocaleString('pt-BR') + ' mil' : 'R$ ' + v;
-const valores = p => !['valor_investido','valor_previsto','valor_esperado'].some(k => num(p[k])) ? '' : `<div class="valores">${[['Investido','valor_investido'],['Previsto','valor_previsto'],['Retorno','valor_esperado']].map(([t, k]) => `<span>${t}<b>${num(p[k]) ? curto(num(p[k])) : '—'}</b></span>`).join('')}</div>`;
+const valores = p => '';
 function fasesProj(A) { const F = FASES.map(f => { const L = A.filter(a => a.fase === f && a.status !== 'Cancelada'); return [f, L.filter(a => a.status === 'Concluída').length, L.length]; }), at = F.find(x => x[2] && x[1] < x[2]);
   return `<div class="fz"><div class="etq">${F.map(([f, c, t]) => `<span title="${f}: ${c} de ${t}"><i style="width:${t ? c / t * 100 : 0}%"></i></span>`).join('')}</div><span>${at ? `Fase: ${at[0]} (${at[1]} de ${at[2]})` : A.length ? 'Todas as fases concluídas' : 'Sem ações'}</span></div>`; }
 let anoSel = String(Math.max(2026, new Date().getFullYear()));
 function noAno(p) { const i = String(p.inicio || '').slice(0,4) || '0000', f = String(p.fim || '').slice(0,4) || '9999'; return i <= anoSel && f >= anoSel; }
 function renderProjetos() {
   const L = [...DB.Projetos].sort((a,b) => String(a.nome).localeCompare(String(b.nome),'pt-BR'));
-  $('tabProj').innerHTML = L.length ? `<table><tr><th>Investimento</th><th>Gerente</th><th>Período</th><th>Status</th><th class="num">Ações</th><th class="num">Atrasadas</th><th class="num">Concluídas</th><th class="num">Avanço físico</th><th class="num">Financeiro</th></tr>` +
+  $('tabProj').innerHTML = L.length ? `<table><tr><th>Investimento</th><th>Gerente</th><th>Período</th><th>Status</th><th class="num">Ações</th><th class="num">Atrasadas</th><th class="num">Concluídas</th><th class="num">Avanço</th></tr>` +
     L.map(p => { const v = blocoAgg(X.filter(a => a.projeto === p.nome));
       return `<tr class="click" data-proj-edit="${esc(p.id)}"><td>${esc(p.nome)}</td><td>${pessoa(p.gerente)}</td><td>${fd(p.inicio)} – ${fd(p.fim)}</td><td>${esc(p.status)}</td>
-        <td class="num">${v.t}</td><td class="num ${v.at ? 'alerta' : ''}">${v.at}</td><td class="num">${pct(v.c, v.t)}%</td><td class="num">${Math.round(v.av*100)}%</td>
-        <td class="num">${v.prev ? brl(v.real) + ' / ' + brl(v.prev) : '—'}</td></tr>`; }).join('') + '</table>'
+        <td class="num">${v.t}</td><td class="num ${v.at ? 'alerta' : ''}">${v.at}</td><td class="num">${pct(v.c, v.t)}%</td><td class="num">${Math.round(v.av*100)}%</td></tr>`; }).join('') + '</table>'
     : '<div class="vazio">Nenhum investimento cadastrado.</div>';
 }
 
@@ -1254,7 +1248,7 @@ function montarDeps(id, proj, marcados) {
 }
 function abrirAcao(id) {
   const a = X.find(x => x.id === id) || {status:'Não iniciada', projeto: $('fProj').value, responsavel: $('fResp').value, fase: $('fFase').value, inicio: iso(HOJE), deps: [], av: 0};
-  ['id','acao','responsavel','projeto','fase','status','inicio','prazo','novo_prazo','concluida_em','contramedida','orcamento_previsto','orcamento_realizado','observacao']
+  ['id','acao','responsavel','projeto','fase','status','inicio','prazo','novo_prazo','concluida_em','contramedida','observacao']
     .forEach(c => $('a_' + c).value = a[c] || '');
   opcoes($('a_tipo'), TIPOS); $('a_tipo').value = a.tipo || 'Tarefa';
   $('a_avanco').value = id ? Math.round((a.av || 0) * 100) : '';
@@ -1272,7 +1266,7 @@ $('a_status').onchange = () => {
 };
 function lerAcao() {
   const r = {};
-  ['id','acao','responsavel','projeto','fase','status','inicio','prazo','novo_prazo','concluida_em','contramedida','orcamento_previsto','orcamento_realizado','urgencia','tipo','observacao']
+  ['id','acao','responsavel','projeto','fase','status','inicio','prazo','novo_prazo','concluida_em','contramedida','urgencia','tipo','observacao']
     .forEach(c => r[c] = $('a_' + c).value.trim());
   const av = $('a_avanco').value;
   r.avanco_fisico = av === '' ? '' : String(Math.max(0, Math.min(100, num(av))) / 100);
@@ -1304,13 +1298,13 @@ $('btnExcluirAcao').onclick = async () => {
 // ---------- modal projeto ----------
 function abrirProj(id) {
   const p = DB.Projetos.find(x => x.id === id) || {status:'Em andamento'};
-  ['id','nome','gerente','inicio','fim','status','valor_previsto','valor_investido','valor_esperado'].forEach(c => $('p_' + c).value = p[c] || '');
+  ['id','nome','gerente','inicio','fim','status'].forEach(c => $('p_' + c).value = p[c] || '');
   $('p_nome').dataset.antigo = p.nome || '';
   $('btnExcluirProj').style.display = id ? '' : 'none';
   $('mProj').classList.add('on'); atualizarModo();
 }
 $('btnSalvarProj').onclick = async () => {
-  const r = {}; ['id','nome','gerente','inicio','fim','status','valor_previsto','valor_investido','valor_esperado'].forEach(c => r[c] = $('p_' + c).value.trim());
+  const r = {}; ['id','nome','gerente','inicio','fim','status'].forEach(c => r[c] = $('p_' + c).value.trim());
   if (!r.nome) return toast('Preencha o nome');
   const antigo = $('p_nome').dataset.antigo;
   if (antigo && antigo !== r.nome && X.some(a => a.projeto === antigo))
@@ -1361,7 +1355,7 @@ function etapasImpl() {
       pg: (!!cfg('empresa') + !!cfg('hora_email')) / 2, ok: !!cfg('empresa') && !!cfg('hora_email'), st: cfg('empresa') ? (cfg('hora_email') ? 'Completo' : 'Falta o horário do e-mail') : 'Não iniciado', b:'Preencher', f: () => irPara('config')},
     {t:'Equipe', d:'Quem participa dos investimentos. Quem tem e-mail pode receber todo dia as próprias ações e prazos.',
       pg: R.length ? comEmail / Math.max(2, R.length) : 0, ok: R.length >= 2 && comEmail === R.length, st: R.length ? `${pl(R.length, 'pessoa', 'pessoas')} · ${comEmail} com e-mail` : 'Nenhuma pessoa cadastrada', b:'+ Pessoa', f: () => abrirResp('')},
-    {t:'Investimentos', d:'Os investimentos acompanhados: responsável, prazos e valores.',
+    {t:'Investimentos', d:'Os investimentos acompanhados: responsável e prazos. Os valores ficam no sistema de gestão.',
       pg: DB.Projetos.length ? DB.Projetos.filter(p => p.inicio && p.fim).length / DB.Projetos.length : 0, ok: DB.Projetos.length >= 1 && DB.Projetos.every(p => p.inicio && p.fim), st: DB.Projetos.length ? `${pl(DB.Projetos.length, 'investimento', 'investimentos')}, ${DB.Projetos.filter(p => p.inicio && p.fim).length} com início e fim` : 'Nenhum investimento cadastrado', b:'+ Investimento', f: () => abrirProj('')},
     {t:'Ações em andamento', d:'O que precisa ser feito em cada investimento: o quê, quem, até quando. Elas alimentam os cartões, a linha do tempo e os e-mails.',
       pg: Math.min(1, DB.Acoes.length / 3), ok: DB.Acoes.length >= 3, st: DB.Acoes.length ? pl(DB.Acoes.length, 'ação', 'ações') : 'Nenhuma ação cadastrada', b:'+ Ação', f: () => abrirAcao('')},
@@ -1384,7 +1378,7 @@ function renderImpl() {
   atualizarModo();
 }
 let pagina = 'inicio';
-const PAG = {inicio:['Hoje', HOJE.toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long', year:'numeric'})], registros:['Decisões e acordos','O que ficou decidido, com quem e até quando.'], projetos:['Investimentos','Acompanhe a execução, os prazos e os resultados de cada investimento.'], projeto:['','Gestão dos Investimentos'], reuniao:['Fazer reunião','A pauta do dia, o que foi decidido e a ata pronta no final.'], xx:['','Conduza a reunião de cada investimento e registre o que foi decidido.'], acoes:['Ações','Escolha um investimento para ver as ações dele.'], clientes:['Clientes','Contratos, mensalidades e propostas em negociação.'], implantacao:['Implantação','Siga as etapas para deixar o sistema pronto para uso.'], config:['Configurações','Dados da empresa, e-mail diário e equipe.']};
+const PAG = {inicio:['Hoje', HOJE.toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long', year:'numeric'})], registros:['Decisões e acordos','O que ficou decidido, com quem e até quando.'], projetos:['Investimentos','O que está combinado, com quem e até quando, em cada investimento.'], projeto:['','Ações, etapas e decisões deste investimento.'], reuniao:['Fazer reunião','A pauta do dia, o que foi decidido e a ata pronta no final.'], xx:['','Conduza a reunião de cada investimento e registre o que foi decidido.'], acoes:['Ações','Escolha um investimento para ver as ações dele.'], clientes:['Clientes','Contratos, mensalidades e propostas em negociação.'], implantacao:['Implantação','Siga as etapas para deixar o sistema pronto para uso.'], config:['Configurações','Dados da empresa, e-mail diário e equipe.']};
 function tituloPagina(t) { if (t) pagina = t; const [n, d] = PAG[pagina]; $('pgNome').textContent = pagina === 'projeto' ? projAtual : n; $('pgSub').textContent = d; }
 $('btnMenu').onclick = () => $('btnMenu').setAttribute('aria-expanded', document.body.classList.toggle('menu'));
 $('veu').onclick = () => { document.body.classList.remove('menu'); $('btnMenu').setAttribute('aria-expanded', 'false'); };
